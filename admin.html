@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0B1F3A">
+  <title>SureSeat — Admin</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="./" aria-label="SureSeat home">
+        <svg class="logo-mark" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+          <rect width="36" height="36" rx="9" fill="#FF6A1A"/>
+          <rect x="6.5" y="11.5" width="23" height="14.5" rx="4" fill="#0B1F3A"/>
+          <rect x="9" y="14" width="7" height="5.8" rx="1.4" fill="#F6F1EA"/>
+          <rect x="20" y="14" width="7" height="5.8" rx="1.4" fill="#F6F1EA"/>
+          <circle cx="12.2" cy="27.4" r="2.3" fill="#0B1F3A"/>
+          <circle cx="23.8" cy="27.4" r="2.3" fill="#0B1F3A"/>
+          <path d="M12 9h12c.8 0 1.4.6 1.4 1.3V11.5H10.6V10.3C10.6 9.6 11.2 9 12 9z" fill="#0B1F3A"/>
+        </svg>
+        <span class="logo-word">Sure<span>Seat</span> <span class="admin-tag">Admin</span></span>
+      </a>
+      <div class="admin-user" id="admin-user" hidden>
+        <span id="admin-email" class="auth-user-name"></span>
+        <button class="nav-signout" type="button" id="admin-signout">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main" id="main">
+    <section class="admin-card admin-gate" id="gate" aria-labelledby="gate-title">
+      <h1 id="gate-title">Staff sign-in</h1>
+      <p class="auth-lead">For SureSeat staff only. Sign in with the Google account or email address that was added as an admin.</p>
+      <button type="button" class="btn btn-navy" id="a-google">Sign in with Google</button>
+      <p class="auth-or"><span>or</span></p>
+      <form id="a-email-form" class="auth-email-form">
+        <label for="a-email">Email me a login link</label>
+        <div class="auth-email-row">
+          <input id="a-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+          <button type="submit" class="btn btn-ghost">Send link</button>
+        </div>
+      </form>
+      <p class="auth-status" id="a-status" role="status"></p>
+    </section>
+
+    <section class="admin-card admin-gate" id="denied" hidden>
+      <h1>No admin access</h1>
+      <p class="auth-lead" id="denied-msg">This account is not on the SureSeat admin list. Ask the owner to add your email.</p>
+      <button type="button" class="btn btn-ghost" id="denied-signout">Sign out</button>
+    </section>
+
+    <section id="console" hidden>
+      <div class="cust-tabs admin-tabs" role="tablist" aria-label="Admin sections">
+        <button type="button" class="cust-tab is-active" role="tab" id="atab-bookings" aria-selected="true" aria-controls="panel-bookings" data-atab="bookings">Bookings</button>
+        <button type="button" class="cust-tab" role="tab" id="atab-staff" aria-selected="false" aria-controls="panel-staff" data-atab="staff" tabindex="-1">Staff admins</button>
+      </div>
+
+      <div id="panel-bookings" role="tabpanel" aria-labelledby="atab-bookings">
+        <div class="admin-toolbar">
+          <div class="field tb-search"><label for="f-search">Search name / phone / route</label><input id="f-search" type="search" placeholder="e.g. Anu, 98765, Kannur" autocomplete="off"></div>
+          <div class="field"><label for="f-status">Status</label><select id="f-status"><option value="">All</option><option value="pending">Pending</option><option value="overdue">Overdue</option><option value="done">Booked</option></select></div>
+          <div class="field"><label for="f-datefield">Date filter</label><select id="f-datefield"><option value="created">Requested on</option><option value="travel">Travel date</option></select></div>
+          <div class="field"><label for="f-from">From</label><input id="f-from" type="date"></div>
+          <div class="field"><label for="f-to">To</label><input id="f-to" type="date"></div>
+          <div class="tb-actions">
+            <button type="button" class="btn btn-ghost" id="f-clear">Clear</button>
+            <button type="button" class="btn btn-ghost" id="f-refresh">Refresh</button>
+            <button type="button" class="btn btn-navy" id="f-csv">Export CSV</button>
+          </div>
+        </div>
+        <p class="admin-summary" id="summary" role="status" aria-live="polite">Loading…</p>
+        <p class="form-error is-visible" id="a-error" role="alert"></p>
+        <div class="table-wrap">
+          <table class="bk-table" id="bk-table">
+            <thead>
+              <tr>
+                <th scope="col">Requested</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Route</th>
+                <th scope="col">Trip</th>
+                <th scope="col">Fare estimate</th>
+                <th scope="col" class="th-edit">Booking done</th>
+                <th scope="col" class="th-edit">Total fare (₹)</th>
+                <th scope="col" class="th-edit">Total distance (km)</th>
+                <th scope="col" class="th-edit">Bus operator</th>
+                <th scope="col" class="th-edit">Bus start time</th>
+                <th scope="col" class="th-edit">Bus end time</th>
+                <th scope="col" class="th-edit">Commission %</th>
+                <th scope="col" class="th-edit">Net fare (₹)</th>
+                <th scope="col" class="th-edit">Remarks</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="bk-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="panel-staff" role="tabpanel" aria-labelledby="atab-staff" hidden>
+        <div class="admin-card">
+          <h2>Staff admins</h2>
+          <p class="auth-lead">Staff listed here can sign in to this page and edit bookings. They sign in with Google or an email link using the exact address below.</p>
+          <form id="staff-form" class="staff-form" novalidate>
+            <div class="field"><label for="staff-email">Add staff email</label><input id="staff-email" type="email" autocomplete="off" placeholder="staff@example.com"></div>
+            <button type="submit" class="btn btn-navy">Add admin</button>
+          </form>
+          <p class="field-error is-visible" id="staff-error" role="alert"></p>
+          <ul class="pf-list" id="staff-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

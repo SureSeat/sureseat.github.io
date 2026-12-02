@@ -43,6 +43,9 @@
     ALIAS_BY_CITY[city].push(alias);
   });
   const chosenPrefs = new Set();
+  const fareBox = $("fare-estimate"), fareLine = $("fare-line");
+  let FARES = null;
+  let lastFareText = "";
 
   /* ---------- helpers ---------- */
   function pad(n) { return String(n).padStart(2, "0"); }
@@ -311,6 +314,7 @@
     setStopEnabled(stopInput, city, kind);
     markInvalid(input, false);
     setError(errId, "");
+    updateFare();
     return city;
   }
 
@@ -370,6 +374,8 @@
   });
 
   /* ---------- time ---------- */
+  busType.addEventListener("change", updateFare);
+
   timePref.addEventListener("change", function () {
     const specific = timePref.value === "__specific";
     timeSpecific.hidden = !specific;
@@ -407,6 +413,9 @@
       row.querySelector(".p-age").value = prev.age;
       row.querySelector(".p-gender").value = prev.gender;
     }
+    if (window.SureSeatForm && typeof window.SureSeatForm.onPassengersRendered === "function") {
+      window.SureSeatForm.onPassengersRendered();
+    }
   }
   paxSelect.addEventListener("change", function () { setError("err-pax", ""); renderPassengers(); });
 
@@ -426,6 +435,87 @@
       });
       chipsEl.appendChild(b);
     });
+  }
+
+  /* ---------- estimated fare (static data only) ---------- */
+  function pairKey(a, b) {
+    return a < b ? a + "|" + b : b + "|" + a;
+  }
+  function haversineKm(a, b) {
+    const R = 6371;
+    const rad = function (d) { return d * Math.PI / 180; };
+    const dLat = rad(b[0] - a[0]);
+    const dLon = rad(b[1] - a[1]);
+    const s = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+  function roadKm(from, to) {
+    if (!FARES) return null;
+    const key = pairKey(from, to);
+    if (FARES.distances_km && FARES.distances_km[key]) return FARES.distances_km[key];
+    const ca = FARES.coords && FARES.coords[from];
+    const cb = FARES.coords && FARES.coords[to];
+    if (!ca || !cb) return null;
+    return Math.round(haversineKm(ca, cb) * (FARES.road_factor || 1.35));
+  }
+  function round50(n) {
+    return Math.round(n / 50) * 50;
+  }
+  function formatINR(n) {
+    return "₹" + Number(n).toLocaleString("en-IN");
+  }
+  function formulaRange(from, to, type) {
+    const km = roadKm(from, to);
+    if (!km || !FARES.rates_per_km || !FARES.rates_per_km[type]) return null;
+    const band = FARES.rates_per_km[type];
+    const floor = (FARES.min_fare && FARES.min_fare[type]) || 0;
+    let lo = Math.max(floor, round50(km * band[0]));
+    let hi = Math.max(floor, round50(km * band[1]));
+    if (hi < lo) hi = lo;
+    return [lo, hi];
+  }
+  function typeRange(from, to, type) {
+    const rec = FARES && FARES.researched && FARES.researched[pairKey(from, to)];
+    if (rec && rec[type] && rec[type].length === 2) return rec[type].slice();
+    return formulaRange(from, to, type);
+  }
+  function estimateFare(from, to, type) {
+    if (!FARES || !from || !to || from === to) return null;
+    const types = FARES.types || [];
+    if (type === "Any") {
+      const mins = [], maxs = [];
+      types.forEach(function (t) {
+        const r = typeRange(from, to, t);
+        if (r) { mins.push(r[0]); maxs.push(r[1]); }
+      });
+      if (!mins.length) return null;
+      return { min: Math.min.apply(null, mins), max: Math.max.apply(null, maxs), type: "Any" };
+    }
+    const r = typeRange(from, to, type);
+    if (!r) return null;
+    return { min: r[0], max: r[1], type: type };
+  }
+  function farePhrase(est) {
+    if (!est) return "";
+    const range = est.min === est.max
+      ? formatINR(est.min)
+      : formatINR(est.min) + "–" + formatINR(est.max);
+    return "Estimated fare: " + range + " per seat (" + est.type + ")";
+  }
+  function updateFare() {
+    lastFareText = "";
+    const from = resolveCity(fromCity.value) || fromCity.dataset.city;
+    const to = resolveCity(toCity.value) || toCity.dataset.city;
+    const type = busType.value || "Any";
+    const est = estimateFare(from, to, type);
+    if (!est) {
+      fareBox.hidden = true;
+      fareLine.textContent = "";
+      return;
+    }
+    lastFareText = farePhrase(est);
+    fareLine.textContent = lastFareText + ".";
+    fareBox.hidden = false;
   }
 
   /* ---------- validation + message ---------- */
@@ -526,19 +616,59 @@
       "Date: " + formatDate(d.date),
       "Time: " + time,
       "Bus type: " + busType.value,
+      lastFareText ? lastFareText : null,
       "Bus/operator: " + operator,
       "Seats: " + d.pax + " | Preference: " + pref,
       "Passenger(s): " + paxLines.join("; "),
       "Phone: " + d.phone
-    ].join("\n");
+    ].filter(Boolean).join("\n");
   }
 
   function waUrl(text) {
     return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
   }
 
+  /* ---------- booking log (Firestore via bookings.js; never blocks WhatsApp) ---------- */
+  const SAVE_TIMEOUT_MS = 4000;
+  const bookBtn = $("book-btn");
+  const bookBtnHtml = bookBtn.innerHTML;
+  let submitting = false;
+
+  function collectBooking(d, message) {
+    const prefs = PREFS.filter(function (p) { return chosenPrefs.has(p); });
+    return {
+      from: d.from.slice(0, 80),
+      boarding: d.boarding.slice(0, 80),
+      to: d.to.slice(0, 80),
+      drop: d.drop.slice(0, 80),
+      date: d.date,
+      time: (timePref.value === "__specific" ? "Around " + format12h(timeSpecific.value) : timePref.value).slice(0, 40),
+      busType: String(busType.value || "Any").slice(0, 40),
+      operator: (clean(operatorInput.value) || "Any").slice(0, 60),
+      pax: d.pax,
+      prefs: prefs,
+      passengers: d.passengers.map(function (p) {
+        const extra = [p.age, p.gender].filter(Boolean).join(", ");
+        return (p.name + (extra ? " (" + extra + ")" : "")).slice(0, 100);
+      }),
+      phone: d.phone,
+      fareEstimate: lastFareText.replace(/^Estimated fare:\s*/, "").slice(0, 160),
+      message: message.slice(0, 2000)
+    };
+  }
+
+  function saveBooking(record) {
+    const api = window.SureSeatBookings;
+    if (!api || typeof api.save !== "function") return Promise.resolve(null);
+    return Promise.race([
+      api.save(record),
+      new Promise(function (resolve) { window.setTimeout(function () { resolve(null); }, SAVE_TIMEOUT_MS); })
+    ]).catch(function () { return null; });
+  }
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (submitting) return;
     const data = validate();
     if (!data) { confirmNote.hidden = true; return; }
     const message = buildMessage(data);
@@ -548,8 +678,35 @@
     confirmNote.hidden = false;
     copyStatus.textContent = "";
     window.__lastWaUrl = url;
-    window.open(url, "_blank", "noopener");
     confirmNote.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+    // Open the tab inside the tap (popup blockers), save the request, then send it to WhatsApp.
+    let popup = null;
+    try {
+      popup = window.open("", "_blank");
+      if (popup) {
+        popup.opener = null;
+        popup.document.write("<p style=\"font:16px system-ui,sans-serif;padding:24px\">Opening WhatsApp…</p>");
+      }
+    } catch (err) { popup = null; }
+
+    submitting = true;
+    bookBtn.disabled = true;
+    bookBtn.textContent = "Saving your request…";
+    const record = collectBooking(data, message);
+    function go() {
+      submitting = false;
+      bookBtn.disabled = false;
+      bookBtn.innerHTML = bookBtnHtml;
+      try {
+        if (popup && !popup.closed) popup.location.href = url;
+        else window.open(url, "_blank", "noopener");
+      } catch (err) { /* the Open WhatsApp button is still on screen */ }
+      if (window.SureSeatForm && typeof window.SureSeatForm.onRequestSent === "function") {
+        window.SureSeatForm.onRequestSent(data);
+      }
+    }
+    saveBooking(record).then(go, go);
   });
 
   copyBtn.addEventListener("click", function () {
@@ -596,4 +753,80 @@
       formError.textContent = "Couldn’t load the list of stops. Please refresh, or message us on WhatsApp +91 62822 55758.";
       formError.classList.add("is-visible");
     });
+
+  fetch("data/fares.json", { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (data) { FARES = data; updateFare(); })
+    .catch(function () { FARES = null; updateFare(); });
+
+  /* Hooks for auth.js — booking still works if that module is absent. */
+  window.SureSeatForm = {
+    closeNav: closeMenu,
+    applyRoute: function (route) {
+      if (!route) return;
+      fromCity.value = route.from || "";
+      applyCity(fromCity, fromStop, "boarding", "err-from");
+      if (route.boarding) fromStop.value = route.boarding;
+      toCity.value = route.to || "";
+      applyCity(toCity, toStop, "drop", "err-to");
+      if (route.drop) toStop.value = route.drop;
+      if (route.busType) {
+        const options = Array.from(busType.options).map(function (o) { return o.value || o.textContent; });
+        if (options.indexOf(route.busType) !== -1) busType.value = route.busType;
+      }
+      updateFare();
+    },
+    getRoute: function () {
+      return {
+        from: fromCity.dataset.city || resolveCity(fromCity.value) || clean(fromCity.value),
+        boarding: clean(fromStop.value),
+        to: toCity.dataset.city || resolveCity(toCity.value) || clean(toCity.value),
+        drop: clean(toStop.value),
+        busType: busType.value
+      };
+    },
+    getPassengers: function () {
+      return Array.from(passengersEl.querySelectorAll(".pax-row")).map(function (row) {
+        return {
+          name: clean(row.querySelector(".p-name").value),
+          age: clean(row.querySelector(".p-age").value),
+          gender: row.querySelector(".p-gender").value
+        };
+      });
+    },
+    applyPassenger: function (pax) {
+      if (!pax || !pax.name) return;
+      const rows = Array.from(passengersEl.querySelectorAll(".pax-row"));
+      let target = rows.find(function (row) { return !clean(row.querySelector(".p-name").value); });
+      if (!target) {
+        const next = Math.min(MAX_PAX, rows.length + 1);
+        if (next > rows.length) {
+          paxSelect.value = String(next);
+          renderPassengers();
+          target = passengersEl.querySelectorAll(".pax-row")[next - 1];
+        } else {
+          target = rows[rows.length - 1];
+        }
+      }
+      if (!target) return;
+      target.querySelector(".p-name").value = pax.name;
+      if (pax.age) target.querySelector(".p-age").value = pax.age;
+      if (pax.gender) target.querySelector(".p-gender").value = pax.gender;
+    },
+    attachCombo: attachCombo,
+    searchCities: searchCities,
+    searchStops: searchStops,
+    resolveCity: resolveCity,
+    resolveStop: resolveStop,
+    hasStops: function (city) { return Boolean(city && STOPS[city]); },
+    busTypes: function () { return Array.from(busType.options).map(function (o) { return o.value || o.textContent; }); },
+    focusFirst: function () { fromCity.focus({ preventScroll: true }); },
+    getPhone: function () { return phoneInput.value; },
+    setPhone: function (phone) {
+      if (phone && !clean(phoneInput.value)) phoneInput.value = phone;
+    },
+    onPassengersRendered: null,
+    onRequestSent: null
+  };
+  document.dispatchEvent(new CustomEvent("sureseat-form-ready"));
 })();

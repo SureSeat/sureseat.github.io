@@ -1,0 +1,112 @@
+/* SureSeat admin console — extends styles.css */
+.admin-body { background: var(--cream-50); min-height: 100vh; }
+.admin-tag {
+  display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14); color: var(--white) !important; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: middle;
+}
+.admin-user { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.admin-main { width: min(100% - 28px, 1560px); margin: 24px auto 64px; }
+.admin-card {
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md); padding: 24px;
+}
+.admin-card h1, .admin-card h2 { margin: 0 0 8px; color: var(--navy-900); }
+.admin-gate { max-width: 440px; margin: 40px auto; }
+.admin-gate .btn { width: 100%; height: 48px; margin: 0 0 10px; display: inline-flex; align-items: center; justify-content: center; }
+.admin-tabs { max-width: 360px; }
+
+.admin-toolbar {
+  display: grid; grid-template-columns: minmax(200px, 2fr) repeat(4, minmax(120px, 1fr)) auto; gap: 12px; align-items: end;
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px; margin-bottom: 12px;
+}
+.admin-toolbar .field input, .admin-toolbar .field select { width: 100%; }
+.tb-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.tb-actions .btn { height: 46px; padding: 0 16px; }
+.admin-summary { margin: 4px 2px 10px; color: var(--muted); font-size: 0.92rem; font-weight: 600; }
+.admin-summary strong { color: var(--navy-900); }
+
+.table-wrap { overflow-x: auto; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
+.bk-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 1760px; }
+.bk-table th {
+  position: sticky; top: 0; background: var(--navy-900); color: var(--white); text-align: left; font-weight: 700;
+  padding: 10px 10px; font-size: 0.78rem; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap;
+}
+.bk-table th.th-edit { background: var(--orange-600); }
+.bk-table th:first-child, .bk-table td:first-child {
+  position: sticky; left: 0; z-index: 1; background: var(--white);
+}
+.bk-table th:first-child { z-index: 3; background: var(--navy-900); }
+.bk-table tbody tr:nth-child(even) td:first-child { background: #fcfaf6; }
+.bk-table tr.is-dirty td:first-child { background: #fff6e8; }
+.bk-table tr.is-overdue td:first-child { background: #fff5f3; }
+.bk-table td { padding: 10px; border-top: 1px solid var(--line); vertical-align: top; }
+.bk-table tbody tr:nth-child(even) { background: #fcfaf6; }
+.bk-table tr.is-dirty { background: #fff6e8 !important; box-shadow: inset 3px 0 0 var(--orange-500); }
+.bk-table tr.is-done td:first-child { box-shadow: inset 3px 0 0 var(--success); }
+.bk-table .muted { color: var(--muted); font-size: 0.8rem; }
+.bk-table .cell-stack { display: flex; flex-direction: column; gap: 2px; }
+.bk-table .cell-stack b { color: var(--navy-900); }
+.bk-table .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--cream-200); font-size: 0.72rem; font-weight: 700; color: var(--navy-700); }
+.bk-table .tag-guest { background: #e9eef6; }
+.bk-table .tag-cust { background: #e1f3ea; color: #17603c; }
+.bk-table input, .bk-table select {
+  width: 100%; min-width: 0; height: 38px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); font: inherit; font-size: 0.88rem; color: var(--ink);
+}
+.bk-table input[type="number"] { min-width: 96px; }
+.bk-table input[type="datetime-local"] { min-width: 176px; }
+.bk-table input[data-f="busOperator"] { min-width: 150px; }
+.bk-table input.net { background: var(--cream-100); font-weight: 800; color: var(--navy-900); cursor: default; }
+.bk-table .row-actions { display: flex; flex-direction: column; gap: 6px; min-width: 92px; }
+.bk-table .row-actions button { height: 36px; border-radius: 8px; border: 1px solid var(--line); background: var(--white); font: inherit; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
+.bk-table .row-actions .row-save { background: var(--navy-900); border-color: var(--navy-900); color: var(--white); }
+.bk-table .row-actions .row-save:disabled { background: var(--cream-200); border-color: var(--line); color: var(--muted); cursor: default; }
+.bk-table .row-actions .row-del { color: #a3340f; }
+.row-msg { font-size: 0.78rem; font-weight: 700; min-height: 1em; }
+.row-msg.ok { color: var(--success); }
+.row-msg.err { color: #a3340f; }
+.bk-empty { text-align: center; color: var(--muted); padding: 28px !important; }
+
+.staff-form { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 4px; }
+.staff-form .field { flex: 1 1 260px; }
+.staff-form .field input { width: 100%; }
+.staff-form .btn { height: 46px; padding: 0 22px; }
+#staff-list { margin-top: 12px; }
+
+.badge-overdue {
+  display: none; width: fit-content; padding: 2px 8px; border-radius: 999px;
+  background: #c0392b; color: #fff; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.bk-table tr.is-overdue { background: #fff5f3 !important; }
+.bk-table tr.is-overdue td:first-child { box-shadow: inset 3px 0 0 #c0392b; }
+.bk-table tr.is-overdue .badge-overdue { display: inline-block; }
+.bk-table textarea[data-f="remarks"] {
+  width: 100%; min-width: 200px; min-height: 72px; padding: 8px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--white); font: inherit; font-size: 0.84rem; color: var(--ink); resize: vertical; line-height: 1.35;
+}
+.bk-table tr.is-overdue textarea[data-f="remarks"]:placeholder-shown { border-color: #c0392b; background: #fff8f7; }
+.remarks-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-top: 4px; }
+.remarks-count { color: var(--muted); font-size: 0.72rem; font-weight: 700; }
+.remarks-prompt { color: #a3340f; font-size: 0.75rem; font-weight: 700; }
+.sum-overdue { color: #a3340f; }
+
+
+@media (max-width: 1100px) {
+  .admin-toolbar { grid-template-columns: 1fr 1fr 1fr; }
+  .tb-search { grid-column: 1 / -1; }
+}
+
+/* Phones: each booking becomes a card */
+@media (max-width: 760px) {
+  .admin-toolbar { grid-template-columns: 1fr 1fr; }
+  .table-wrap { overflow: visible; background: transparent; border: 0; box-shadow: none; }
+  .bk-table, .bk-table tbody, .bk-table tr, .bk-table td { display: block; min-width: 0; width: 100%; }
+  .bk-table th:first-child, .bk-table td:first-child { position: static; }
+  .bk-table thead { display: none; }
+  .bk-table tbody tr { margin: 0 0 14px; background: var(--white) !important; border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); padding: 6px 4px; }
+  .bk-table td { border: 0; padding: 6px 12px; }
+  .bk-table td[data-label]::before { content: attr(data-label); display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 2px; }
+  .bk-table td.td-edit[data-label]::before { color: var(--orange-600); }
+  .bk-table .row-actions { flex-direction: row; }
+  .bk-table .row-actions button { flex: 1; }
+  .bk-table input[type="datetime-local"], .bk-table input[type="number"], .bk-table input[data-f="busOperator"], .bk-table textarea[data-f="remarks"] { min-width: 0; }
+}
