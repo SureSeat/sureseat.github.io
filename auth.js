@@ -144,6 +144,40 @@ async function removeRoute(slot) {
   routes = routes.filter(function (x) { return x.slot !== slot; });
 }
 
+/* ---------- first-visit choice (session only) ---------- */
+const GUEST_KEY = "sureseatGuest";
+function guestChosen() {
+  try { return sessionStorage.getItem(GUEST_KEY) === "1"; } catch (e) { return false; }
+}
+function setGuestChosen() {
+  try { sessionStorage.setItem(GUEST_KEY, "1"); } catch (e) { /* private mode */ }
+}
+function setGate(mode) {
+  document.body.classList.remove("auth-pending", "is-choosing", "is-ready");
+  document.body.classList.add(mode === "choice" ? "is-choosing" : mode === "pending" ? "auth-pending" : "is-ready");
+  const screen = $("choice-screen");
+  if (screen) screen.hidden = mode !== "choice";
+}
+function showChoice(msg) {
+  setGate("choice");
+  setText($("choice-status"), msg || "");
+}
+function enterSite() { setGate("ready"); }
+function statusEl() {
+  const screen = $("choice-screen");
+  if (screen && !screen.hidden && $("choice-status")) return $("choice-status");
+  return $("auth-status");
+}
+function setFinishMode(on) {
+  ["choice-email-form", "auth-email-form"].forEach(function (id) {
+    const f = $(id);
+    if (!f) return;
+    f.dataset.mode = on ? "finish" : "";
+    const b = f.querySelector("button[type=submit]");
+    if (b) b.textContent = on ? "Finish sign-in" : "Send link";
+  });
+}
+
 /* ---------- sign-in modal ---------- */
 function openModal(msg) {
   const modal = $("auth-modal");
@@ -151,7 +185,7 @@ function openModal(msg) {
   modal.hidden = false;
   setText($("auth-status"), msg || "");
   document.body.classList.add("auth-modal-open");
-  const target = msg ? $("auth-close") : $("auth-guest");
+  const target = msg ? $("auth-close") : $("auth-google");
   if (target) target.focus();
 }
 function closeModal() {
@@ -166,17 +200,20 @@ function scrollToBook() {
   if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function continueAsGuest() {
+  setGuestChosen();
   closeModal();
+  enterSite();
+  showTab("book");
   scrollToBook();
   const api = formApi();
   if (api && api.focusFirst) window.setTimeout(function () { api.focusFirst(); }, 350);
 }
-function modalError(err) { setText($("auth-status"), friendlyError(err)); }
+function modalError(err) { setText(statusEl(), friendlyError(err)); }
 
 async function doGoogle() {
   if (busy) return;
   busy = true;
-  setText($("auth-status"), "Opening Google…");
+  setText(statusEl(), "Opening Google…");
   try {
     justSignedIn = true;
     await signInGoogle();
@@ -191,7 +228,7 @@ async function doEmailLink(email) {
   busy = true;
   const form = $("auth-email-form");
   const finishing = form && form.dataset.mode === "finish";
-  setText($("auth-status"), finishing ? "Signing you in…" : "Sending login link…");
+  setText(statusEl(), finishing ? "Signing you in…" : "Sending login link…");
   try {
     if (finishing) {
       justSignedIn = true;
@@ -199,7 +236,7 @@ async function doEmailLink(email) {
       form.dataset.mode = "";
     } else {
       await sendLoginLink(email);
-      setText($("auth-status"), "Link sent to " + email + ". Open it on this phone to finish signing in.");
+      setText(statusEl(), "Link sent to " + email + ". Open it on this phone to finish signing in.");
     }
   } catch (err) {
     justSignedIn = false;
@@ -559,13 +596,34 @@ async function quickSavePassengers() {
 
 function onDocClick(e) {
   const open = e.target.closest("#signin-open, #signin-open-card");
-  if (open) { e.preventDefault(); const api = formApi(); if (api && api.closeNav) api.closeNav(); openModal(); return; }
-  if (e.target.closest("#signout-btn")) { const api = formApi(); if (api && api.closeNav) api.closeNav(); doSignOut(); return; }
+  if (open) {
+    e.preventDefault();
+    const api = formApi();
+    if (api && api.closeNav) api.closeNav();
+    if (!currentUser && !guestChosen()) {
+      showChoice();
+      const btn = $("choice-google");
+      if (btn) btn.focus();
+    } else {
+      openModal();
+    }
+    return;
+  }
+  if (e.target.closest("#signout-btn")) { const api = formApi(); if (api && api.closeNav) api.closeNav(); setGuestChosen(); doSignOut(); return; }
   const np = e.target.closest("#nav-profile");
   if (np) { e.preventDefault(); const api = formApi(); if (api && api.closeNav) api.closeNav(); showTab("profile"); scrollToBook(); return; }
   const tabBtn = e.target.closest(".cust-tab");
   if (tabBtn) { showTab(tabBtn.getAttribute("data-tab")); return; }
-  if (currentUser && e.target.closest('a[href="#book"]')) { showTab("book"); return; }
+  if (e.target.closest('a[href="#book"]')) {
+    if (currentUser) { showTab("book"); return; }
+    if (!guestChosen()) {
+      e.preventDefault();
+      showChoice();
+      const el = $("choice-screen");
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+  }
 
   const api = formApi();
   const rp = e.target.closest("[data-route]");
@@ -602,14 +660,21 @@ function bindUi() {
   if (modal) modal.addEventListener("click", function (e) { if (e.target && e.target.getAttribute("data-close") === "true") closeModal(); });
   if ($("auth-close")) $("auth-close").addEventListener("click", closeModal);
   if ($("auth-guest")) $("auth-guest").addEventListener("click", continueAsGuest);
+  if ($("choice-guest")) $("choice-guest").addEventListener("click", continueAsGuest);
   if ($("auth-google")) $("auth-google").addEventListener("click", doGoogle);
-  const ef = $("auth-email-form");
-  if (ef) ef.addEventListener("submit", function (e) {
-    e.preventDefault();
-    const email = (($("auth-email") && $("auth-email").value) || "").trim();
-    if (!email) { setText($("auth-status"), "Enter a valid email address."); return; }
-    doEmailLink(email);
-  });
+  if ($("choice-google")) $("choice-google").addEventListener("click", doGoogle);
+  function hookEmailForm(formId, inputId) {
+    const ef = $(formId);
+    if (!ef) return;
+    ef.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const email = (($(inputId) && $(inputId).value) || "").trim();
+      if (!email) { setText(statusEl(), "Enter a valid email address."); return; }
+      doEmailLink(email);
+    });
+  }
+  hookEmailForm("auth-email-form", "auth-email");
+  hookEmailForm("choice-email-form", "choice-email");
   if ($("save-route-btn")) $("save-route-btn").addEventListener("click", quickSaveRoute);
   if ($("save-passengers-btn")) $("save-passengers-btn").addEventListener("click", quickSavePassengers);
   const pp = $("panel-profile");
@@ -637,6 +702,7 @@ function hookForm() {
 
 /* ---------- auth state ---------- */
 async function onUser(user) {
+  const wasSignedIn = Boolean(currentUser);
   currentUser = user;
   editing = null;
   if (!user) {
@@ -645,6 +711,11 @@ async function onUser(user) {
     renderAuthSlot();
     renderQuickPicks();
     showTab("book");
+    // After a sign-out, stay on the booking form for the rest of this session (Sign in remains in the nav).
+    if (wasSignedIn) setGuestChosen();
+    if (guestChosen()) enterSite();
+    else showChoice();
+    window.__sureseatGateReady = true;
     return;
   }
   try { await loadAccount(user); }
@@ -655,9 +726,11 @@ async function onUser(user) {
   renderAuthSlot();
   renderQuickPicks();
   closeModal();
+  enterSite();
   const wantProfile = location.hash === "#profile";
   showTab(wantProfile ? "profile" : "book");
   if (justSignedIn) { justSignedIn = false; if (!wantProfile) scrollToBook(); }
+  window.__sureseatGateReady = true;
 }
 
 bindUi();
@@ -665,18 +738,17 @@ hookForm();
 renderAuthSlot();
 renderQuickPicks();
 
-getRedirectResult(auth).catch(function (err) { openModal(); modalError(err); });
+getRedirectResult(auth).catch(function (err) { showChoice(); modalError(err); });
 
 completeEmailLink().then(function (state) {
   if (state === "need-email") {
-    openModal("Enter the email address this login link was sent to, then tap Finish sign-in.");
-    const ef = $("auth-email-form");
-    if (ef) { ef.dataset.mode = "finish"; const b = ef.querySelector("button[type=submit]"); if (b) b.textContent = "Finish sign-in"; }
+    showChoice("Enter the email address this login link was sent to, then tap Finish sign-in.");
+    setFinishMode(true);
   } else if (state === "done") {
     justSignedIn = true;
   }
 }).catch(function (err) {
-  openModal();
+  showChoice();
   modalError(err);
 }).then(function () {
   onAuthStateChanged(auth, function (user) { onUser(user); });

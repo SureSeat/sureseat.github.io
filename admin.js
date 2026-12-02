@@ -8,6 +8,20 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const LOAD_LIMIT = 500;
+// Sign the admin out after this much inactivity. The warning is always one minute before
+// (14 minutes when this is 15). Tests may shorten window.__ADMIN_IDLE_MS; in that case
+// the warning still fires halfway through so the window is observable.
+const IDLE_MS = 15 * 60 * 1000;
+function idleLimitMs() {
+  const override = Number(window.__ADMIN_IDLE_MS);
+  return override > 0 ? override : IDLE_MS;
+}
+function idleWarnMs() {
+  const limit = idleLimitMs();
+  if (limit > 2 * 60 * 1000) return limit - 60 * 1000;
+  return Math.floor(limit / 2);
+}
+window.__ADMIN_IDLE_DEFAULT_MS = IDLE_MS;
 const $ = function (id) { return document.getElementById(id); };
 function esc(s) {
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -406,6 +420,62 @@ function showTab(name) {
   if (staffOn) loadStaff();
 }
 
+/* ---------- idle timeout (single constant IDLE_MS; warning at 14/15) ---------- */
+let lastActivity = Date.now();
+let idleTick = null;
+let idleArmed = false;
+let signedOutIdle = false;
+
+function hideIdleWarn() {
+  const el = $("idle-warn");
+  if (el) el.hidden = true;
+}
+function pokeIdle(explicit) {
+  // Tests can set window.__adminIgnoreActivity so Playwright motion does not reset the timer.
+  if (window.__adminIgnoreActivity && !explicit) return;
+  lastActivity = Date.now();
+  hideIdleWarn();
+}
+function stopIdle() {
+  idleArmed = false;
+  if (idleTick) { window.clearInterval(idleTick); idleTick = null; }
+  hideIdleWarn();
+}
+function startIdle() {
+  stopIdle();
+  idleArmed = true;
+  lastActivity = Date.now();
+  idleTick = window.setInterval(tickIdle, 200);
+}
+function tickIdle() {
+  if (!idleArmed) return;
+  const elapsed = Date.now() - lastActivity;
+  const limit = idleLimitMs();
+  const warnAt = idleWarnMs();
+  if (elapsed >= limit) {
+    signedOutIdle = true;
+    stopIdle();
+    doSignOut();
+    return;
+  }
+  if (elapsed >= warnAt) {
+    const el = $("idle-warn");
+    const text = $("idle-warn-text");
+    const left = Math.max(1, Math.ceil((limit - elapsed) / 1000));
+    if (text) {
+      text.textContent = left >= 60
+        ? "You’ll be signed out in 1 minute due to inactivity. Move the mouse or press a key to stay signed in."
+        : "You’ll be signed out in " + left + " second" + (left === 1 ? "" : "s") + " due to inactivity.";
+    }
+    if (el) el.hidden = false;
+  }
+}
+window.__adminPokeIdle = function () { pokeIdle(true); };
+window.__adminStartIdle = startIdle;
+["pointerdown", "keydown", "touchstart", "click", "scroll", "mousemove"].forEach(function (ev) {
+  document.addEventListener(ev, function () { if (idleArmed) pokeIdle(); }, { passive: true });
+});
+
 /* ---------- gate ---------- */
 function showGate(which) {
   $("gate").hidden = which !== "gate";
@@ -423,15 +493,26 @@ async function checkAdmin(user) {
 }
 
 async function onUser(user) {
-  if (!user) { myEmail = ""; rows = []; byId = {}; showGate("gate"); return; }
+  if (!user) {
+    stopIdle();
+    myEmail = ""; rows = []; byId = {};
+    showGate("gate");
+    if (signedOutIdle) {
+      setText($("a-status"), "You were signed out after 15 minutes of inactivity.");
+      signedOutIdle = false;
+    }
+    return;
+  }
   myEmail = String(user.email || "").toLowerCase();
   setText($("admin-email"), myEmail);
   if (!(await checkAdmin(user))) {
+    stopIdle();
     $("denied-msg").textContent = "Signed in as " + (myEmail || "an account without an email") + ". This account is not on the SureSeat admin list. Ask the owner to add your email.";
     showGate("denied");
     return;
   }
   showGate("console");
+  startIdle();
   showTab("bookings");
   loadBookings();
 }
@@ -487,6 +568,7 @@ function bind() {
   $("f-csv").addEventListener("click", exportCsv);
   $("staff-form").addEventListener("submit", addStaff);
   $("staff-list").addEventListener("click", onStaffClick);
+  if ($("idle-stay")) $("idle-stay").addEventListener("click", function () { pokeIdle(true); });
   window.__adminReady = true;
 }
 

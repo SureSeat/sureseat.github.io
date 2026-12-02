@@ -58,6 +58,10 @@
     </section>
 
     <section id="console" hidden>
+      <div class="idle-warn" id="idle-warn" hidden role="status" aria-live="polite">
+        <p id="idle-warn-text">You’ll be signed out soon due to inactivity.</p>
+        <button type="button" class="btn btn-navy" id="idle-stay">Stay signed in</button>
+      </div>
       <div class="cust-tabs admin-tabs" role="tablist" aria-label="Admin sections">
         <button type="button" class="cust-tab is-active" role="tab" id="atab-bookings" aria-selected="true" aria-controls="panel-bookings" data-atab="bookings">Bookings</button>
         <button type="button" class="cust-tab" role="tab" id="atab-staff" aria-selected="false" aria-controls="panel-staff" data-atab="staff" tabindex="-1">Staff admins</button>
