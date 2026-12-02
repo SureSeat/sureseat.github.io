@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="SureSeat">
+  <rect width="32" height="32" rx="8" fill="#0B1F3A"/>
+  <rect x="6" y="10" width="20" height="13" rx="3.5" fill="#FF6A1A"/>
+  <rect x="8.2" y="12.2" width="6.2" height="5.2" rx="1.2" fill="#0B1F3A"/>
+  <rect x="17.6" y="12.2" width="6.2" height="5.2" rx="1.2" fill="#0B1F3A"/>
+  <circle cx="11" cy="24.2" r="2.15" fill="#F6F1EA"/>
+  <circle cx="21" cy="24.2" r="2.15" fill="#F6F1EA"/>
+  <path d="M11.2 8.2h9.6c.7 0 1.2.5 1.2 1.1v1.1H10V9.3c0-.6.5-1.1 1.2-1.1z" fill="#FF853F"/>
+</svg>
