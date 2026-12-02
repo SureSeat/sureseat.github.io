@@ -1,0 +1,717 @@
+{
+  "currency": "INR",
+  "rounding": 50,
+  "unit": "per seat",
+  "updated": "2026-12-03",
+  "types": [
+    "AC Sleeper",
+    "Non-AC Sleeper",
+    "AC Seater",
+    "Volvo/Multi-axle",
+    "KSRTC"
+  ],
+  "rates_per_km": {
+    "AC Sleeper": [
+      2.2,
+      3.2
+    ],
+    "Non-AC Sleeper": [
+      1.7,
+      2.5
+    ],
+    "AC Seater": [
+      1.5,
+      2.4
+    ],
+    "Volvo/Multi-axle": [
+      2.3,
+      3.3
+    ],
+    "KSRTC": [
+      1.5,
+      2.4
+    ]
+  },
+  "min_fare": {
+    "AC Sleeper": 600,
+    "Non-AC Sleeper": 500,
+    "AC Seater": 400,
+    "Volvo/Multi-axle": 600,
+    "KSRTC": 150
+  },
+  "road_factor": 1.35,
+  "coords": {
+    "Bengaluru": [
+      12.9716,
+      77.5946
+    ],
+    "Mysuru": [
+      12.2958,
+      76.6394
+    ],
+    "Mangaluru": [
+      12.9141,
+      74.856
+    ],
+    "Udupi": [
+      13.3409,
+      74.7421
+    ],
+    "Manipal": [
+      13.3525,
+      74.7869
+    ],
+    "Kundapura": [
+      13.6313,
+      74.69
+    ],
+    "Madikeri": [
+      12.4244,
+      75.7382
+    ],
+    "Virajpet": [
+      12.196,
+      75.805
+    ],
+    "Gonikoppal": [
+      12.15,
+      75.93
+    ],
+    "Hunsur": [
+      12.3035,
+      76.287
+    ],
+    "Gundlupet": [
+      11.81,
+      76.69
+    ],
+    "Hassan": [
+      13.0033,
+      76.1004
+    ],
+    "Hubballi": [
+      15.3647,
+      75.124
+    ],
+    "Davangere": [
+      14.4644,
+      75.9218
+    ],
+    "Shivamogga": [
+      13.9299,
+      75.5681
+    ],
+    "Chennai": [
+      13.0827,
+      80.2707
+    ],
+    "Coimbatore": [
+      11.0168,
+      76.9558
+    ],
+    "Madurai": [
+      9.9252,
+      78.1198
+    ],
+    "Tiruchirappalli": [
+      10.7905,
+      78.7047
+    ],
+    "Salem": [
+      11.6643,
+      78.146
+    ],
+    "Erode": [
+      11.341,
+      77.7172
+    ],
+    "Tiruppur": [
+      11.1085,
+      77.3411
+    ],
+    "Pollachi": [
+      10.658,
+      77.008
+    ],
+    "Ooty": [
+      11.4064,
+      76.6932
+    ],
+    "Hosur": [
+      12.7409,
+      77.8253
+    ],
+    "Krishnagiri": [
+      12.5186,
+      78.2137
+    ],
+    "Vellore": [
+      12.9165,
+      79.1325
+    ],
+    "Dindigul": [
+      10.3673,
+      77.9803
+    ],
+    "Theni": [
+      10.0104,
+      77.4768
+    ],
+    "Tirunelveli": [
+      8.7139,
+      77.7567
+    ],
+    "Nagercoil": [
+      8.1833,
+      77.4119
+    ],
+    "Kanyakumari": [
+      8.0883,
+      77.5385
+    ],
+    "Puducherry": [
+      11.9416,
+      79.8083
+    ],
+    "Hyderabad": [
+      17.385,
+      78.4867
+    ],
+    "Tirupati": [
+      13.6288,
+      79.4192
+    ],
+    "Vijayawada": [
+      16.5062,
+      80.648
+    ],
+    "Thiruvananthapuram": [
+      8.5241,
+      76.9366
+    ],
+    "Kollam": [
+      8.8932,
+      76.6141
+    ],
+    "Kayamkulam": [
+      9.1817,
+      76.501
+    ],
+    "Haripad": [
+      9.28,
+      76.458
+    ],
+    "Alappuzha": [
+      9.4981,
+      76.3388
+    ],
+    "Kottayam": [
+      9.5916,
+      76.5222
+    ],
+    "Changanassery": [
+      9.442,
+      76.54
+    ],
+    "Thiruvalla": [
+      9.385,
+      76.575
+    ],
+    "Pathanamthitta": [
+      9.2648,
+      76.787
+    ],
+    "Adoor": [
+      9.155,
+      76.732
+    ],
+    "Kochi (Ernakulam)": [
+      9.9816,
+      76.2999
+    ],
+    "Aluva": [
+      10.1076,
+      76.3516
+    ],
+    "Angamaly": [
+      10.196,
+      76.386
+    ],
+    "Muvattupuzha": [
+      9.989,
+      76.572
+    ],
+    "Thodupuzha": [
+      9.895,
+      76.718
+    ],
+    "Kattappana": [
+      9.755,
+      77.115
+    ],
+    "Kumily": [
+      9.603,
+      77.165
+    ],
+    "Munnar": [
+      10.0889,
+      77.0595
+    ],
+    "Thrissur": [
+      10.5276,
+      76.2144
+    ],
+    "Chalakudy": [
+      10.3,
+      76.331
+    ],
+    "Kodakara": [
+      10.371,
+      76.307
+    ],
+    "Guruvayur": [
+      10.594,
+      76.036
+    ],
+    "Palakkad": [
+      10.7867,
+      76.6548
+    ],
+    "Perinthalmanna": [
+      10.976,
+      76.226
+    ],
+    "Malappuram": [
+      11.05,
+      76.071
+    ],
+    "Manjeri": [
+      11.12,
+      76.12
+    ],
+    "Tirur": [
+      10.913,
+      75.921
+    ],
+    "Kozhikode (Calicut)": [
+      11.2588,
+      75.7804
+    ],
+    "Thamarassery": [
+      11.413,
+      75.943
+    ],
+    "Vadakara": [
+      11.608,
+      75.591
+    ],
+    "Kalpetta": [
+      11.61,
+      76.083
+    ],
+    "Sulthan Bathery": [
+      11.665,
+      76.257
+    ],
+    "Mananthavady": [
+      11.804,
+      76.004
+    ],
+    "Thalassery": [
+      11.749,
+      75.489
+    ],
+    "Kannur": [
+      11.8745,
+      75.3704
+    ],
+    "Mattannur": [
+      11.926,
+      75.572
+    ],
+    "Iritty": [
+      11.983,
+      75.67
+    ],
+    "Thaliparamba": [
+      12.041,
+      75.36
+    ],
+    "Payyanur": [
+      12.093,
+      75.202
+    ],
+    "Kanhangad": [
+      12.308,
+      75.105
+    ],
+    "Kasaragod": [
+      12.4996,
+      74.9869
+    ]
+  },
+  "distances_km": {
+    "Bengaluru|Kannur": 352,
+    "Bengaluru|Thaliparamba": 357,
+    "Bengaluru|Kozhikode (Calicut)": 355,
+    "Bengaluru|Kochi (Ernakulam)": 548,
+    "Bengaluru|Mangaluru": 372,
+    "Bengaluru|Udupi": 422,
+    "Bengaluru|Manipal": 423,
+    "Bengaluru|Thamarassery": 327,
+    "Bengaluru|Mysuru": 150,
+    "Bengaluru|Chennai": 350,
+    "Bengaluru|Coimbatore": 360,
+    "Bengaluru|Hyderabad": 570,
+    "Kozhikode (Calicut)|Mysuru": 209,
+    "Mangaluru|Mysuru": 256,
+    "Hyderabad|Mysuru": 722,
+    "Chennai|Mysuru": 516,
+    "Kochi (Ernakulam)|Kozhikode (Calicut)": 176,
+    "Kozhikode (Calicut)|Thrissur": 121,
+    "Kozhikode (Calicut)|Thiruvananthapuram": 387,
+    "Hyderabad|Kozhikode (Calicut)": 927,
+    "Chennai|Kozhikode (Calicut)": 719,
+    "Coimbatore|Kozhikode (Calicut)": 179,
+    "Coimbatore|Kochi (Ernakulam)": 190,
+    "Coimbatore|Mysuru": 240,
+    "Chennai|Coimbatore": 500,
+    "Chennai|Kochi (Ernakulam)": 690
+  },
+  "researched": {
+    "Bengaluru|Kannur": {
+      "AC Sleeper": [
+        850,
+        1200
+      ],
+      "Non-AC Sleeper": [
+        700,
+        900
+      ],
+      "AC Seater": [
+        550,
+        900
+      ],
+      "Volvo/Multi-axle": [
+        800,
+        1200
+      ],
+      "KSRTC": [
+        650,
+        850
+      ]
+    },
+    "Bengaluru|Thaliparamba": {
+      "AC Sleeper": [
+        800,
+        1200
+      ],
+      "Non-AC Sleeper": [
+        550,
+        850
+      ],
+      "AC Seater": [
+        550,
+        1000
+      ],
+      "Volvo/Multi-axle": [
+        850,
+        1200
+      ]
+    },
+    "Bengaluru|Thalassery": {
+      "Non-AC Sleeper": [
+        800,
+        850
+      ],
+      "KSRTC": [
+        800,
+        850
+      ]
+    },
+    "Bengaluru|Iritty": {
+      "Non-AC Sleeper": [
+        700,
+        750
+      ],
+      "KSRTC": [
+        700,
+        750
+      ]
+    },
+    "Bengaluru|Virajpet": {
+      "Non-AC Sleeper": [
+        600,
+        600
+      ],
+      "KSRTC": [
+        600,
+        600
+      ]
+    },
+    "Bengaluru|Kozhikode (Calicut)": {
+      "AC Sleeper": [
+        700,
+        1200
+      ],
+      "Non-AC Sleeper": [
+        500,
+        900
+      ],
+      "AC Seater": [
+        550,
+        900
+      ],
+      "Volvo/Multi-axle": [
+        800,
+        1200
+      ],
+      "KSRTC": [
+        500,
+        950
+      ]
+    },
+    "Bengaluru|Kochi (Ernakulam)": {
+      "AC Sleeper": [
+        1200,
+        1500
+      ],
+      "Non-AC Sleeper": [
+        950,
+        1100
+      ],
+      "Volvo/Multi-axle": [
+        1600,
+        1600
+      ],
+      "KSRTC": [
+        500,
+        1600
+      ]
+    },
+    "Bengaluru|Thiruvananthapuram": {
+      "AC Sleeper": [
+        1400,
+        1900
+      ],
+      "Non-AC Sleeper": [
+        900,
+        900
+      ]
+    },
+    "Bengaluru|Payyanur": {
+      "AC Sleeper": [
+        850,
+        1300
+      ],
+      "AC Seater": [
+        800,
+        1200
+      ],
+      "Volvo/Multi-axle": [
+        1000,
+        1200
+      ]
+    },
+    "Bengaluru|Udupi": {
+      "Non-AC Sleeper": [
+        1000,
+        1100
+      ],
+      "Volvo/Multi-axle": [
+        1050,
+        1450
+      ],
+      "KSRTC": [
+        1000,
+        1450
+      ],
+      "AC Sleeper": [
+        1300,
+        1450
+      ]
+    },
+    "Bengaluru|Manipal": {
+      "Non-AC Sleeper": [
+        1000,
+        1100
+      ],
+      "Volvo/Multi-axle": [
+        1050,
+        1450
+      ],
+      "KSRTC": [
+        1000,
+        1450
+      ],
+      "AC Sleeper": [
+        1300,
+        1450
+      ]
+    },
+    "Bengaluru|Chennai": {
+      "KSRTC": [
+        700,
+        750
+      ],
+      "Volvo/Multi-axle": [
+        700,
+        750
+      ],
+      "AC Sleeper": [
+        700,
+        750
+      ]
+    },
+    "Bengaluru|Coimbatore": {
+      "KSRTC": [
+        700,
+        750
+      ],
+      "AC Sleeper": [
+        700,
+        750
+      ]
+    },
+    "Bengaluru|Mysuru": {
+      "KSRTC": [
+        200,
+        250
+      ],
+      "AC Seater": [
+        200,
+        250
+      ]
+    },
+    "Coimbatore|Kochi (Ernakulam)": {
+      "AC Sleeper": [
+        900,
+        1200
+      ],
+      "Non-AC Sleeper": [
+        800,
+        800
+      ]
+    },
+    "Chennai|Thiruvananthapuram": {
+      "AC Sleeper": [
+        1400,
+        1700
+      ],
+      "Non-AC Sleeper": [
+        1100,
+        1100
+      ]
+    },
+    "Chennai|Kochi (Ernakulam)": {
+      "AC Sleeper": [
+        1400,
+        1900
+      ],
+      "Non-AC Sleeper": [
+        1000,
+        1100
+      ]
+    },
+    "Chennai|Coimbatore": {
+      "AC Sleeper": [
+        1000,
+        1200
+      ],
+      "Non-AC Sleeper": [
+        850,
+        1200
+      ],
+      "AC Seater": [
+        650,
+        800
+      ],
+      "Volvo/Multi-axle": [
+        650,
+        800
+      ],
+      "KSRTC": [
+        500,
+        900
+      ]
+    },
+    "Chennai|Madurai": {
+      "AC Sleeper": [
+        900,
+        950
+      ],
+      "AC Seater": [
+        600,
+        650
+      ],
+      "KSRTC": [
+        600,
+        950
+      ]
+    },
+    "Chennai|Salem": {
+      "AC Sleeper": [
+        700,
+        700
+      ],
+      "KSRTC": [
+        700,
+        700
+      ]
+    },
+    "Chennai|Tirunelveli": {
+      "AC Sleeper": [
+        1250,
+        1250
+      ],
+      "KSRTC": [
+        1250,
+        1250
+      ]
+    },
+    "Kozhikode (Calicut)|Mysuru": {
+      "KSRTC": [
+        300,
+        350
+      ]
+    },
+    "Kochi (Ernakulam)|Kozhikode (Calicut)": {
+      "KSRTC": [
+        200,
+        250
+      ]
+    },
+    "Kozhikode (Calicut)|Thrissur": {
+      "KSRTC": [
+        150,
+        200
+      ]
+    },
+    "Kozhikode (Calicut)|Thiruvananthapuram": {
+      "KSRTC": [
+        450,
+        500
+      ]
+    },
+    "Hyderabad|Kozhikode (Calicut)": {
+      "AC Sleeper": [
+        1350,
+        2200
+      ],
+      "Volvo/Multi-axle": [
+        1350,
+        2200
+      ]
+    },
+    "Kasaragod|Payyanur": {
+      "KSRTC": [
+        100,
+        250
+      ],
+      "AC Seater": [
+        200,
+        250
+      ]
+    }
+  }
+}
