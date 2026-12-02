@@ -1,0 +1,463 @@
+{
+  "Bengaluru": [
+    "Majestic (Kempegowda Bus Station)",
+    "Anand Rao Circle",
+    "Kalasipalya (KR Market)",
+    "Shantinagar (TTMC)",
+    "Satellite Bus Stand (Mysore Road)",
+    "Nayandahalli",
+    "Kengeri",
+    "Rajarajeshwari Nagar",
+    "Banashankari",
+    "Jayanagar",
+    "Lalbagh",
+    "Madiwala",
+    "Silk Board",
+    "HSR Layout",
+    "Bommanahalli",
+    "Christ University (Dairy Circle)",
+    "Bommasandra",
+    "Electronic City",
+    "Attibele",
+    "Hosur Road (Chandapura)",
+    "Bellandur",
+    "Marathahalli",
+    "Mahadevapura",
+    "Whitefield",
+    "Kundalahalli",
+    "Domlur",
+    "Indiranagar",
+    "Tin Factory",
+    "KR Puram",
+    "Ramamurthy Nagar",
+    "Kalyan Nagar",
+    "Hebbal",
+    "Yelahanka",
+    "Yeshwanthpur",
+    "Rajajinagar",
+    "Jalahalli Cross",
+    "Goraguntepalya",
+    "Dasarahalli"
+  ],
+  "Mysuru": [
+    "Mysuru Central Bus Stand (KSRTC)",
+    "Mysuru Suburban Bus Stand",
+    "Bannimantap Bus Stand",
+    "Mysuru Ring Road"
+  ],
+  "Mangaluru": [
+    "Hampankatta (Old Bus Stand)",
+    "KSRTC Bus Stand (Bejai)",
+    "State Bank Bus Stand",
+    "PVS Circle (Kodialbail)",
+    "Pumpwell Circle",
+    "Jyothi Circle",
+    "Nanthoor Junction",
+    "Surathkal"
+  ],
+  "Udupi": [
+    "Udupi KSRTC Bus Stand",
+    "Udupi Private Bus Stand",
+    "Santhekatte",
+    "Kalsanka"
+  ],
+  "Manipal": [
+    "Manipal (Tiger Circle)",
+    "Manipal Bus Stand"
+  ],
+  "Kundapura": [
+    "Kundapura New Bus Stand",
+    "Kundapura KSRTC Bus Stand",
+    "Shastri Circle"
+  ],
+  "Madikeri": [
+    "Madikeri KSRTC Bus Stand",
+    "Madikeri Private Bus Stand"
+  ],
+  "Virajpet": [
+    "Virajpet Bus Stand"
+  ],
+  "Gonikoppal": [
+    "Gonikoppal Bus Stand"
+  ],
+  "Hunsur": [
+    "Hunsur Bus Stand"
+  ],
+  "Gundlupet": [
+    "Gundlupet Bus Stand"
+  ],
+  "Hassan": [
+    "Hassan KSRTC Bus Stand",
+    "Hassan Private Bus Stand"
+  ],
+  "Hubballi": [
+    "Hubballi New Bus Stand (CBT)",
+    "Hubballi Old Bus Stand"
+  ],
+  "Davangere": [
+    "Davangere KSRTC Bus Stand",
+    "Davangere Private Bus Stand"
+  ],
+  "Shivamogga": [
+    "Shivamogga KSRTC Bus Stand",
+    "Shivamogga Private Bus Stand"
+  ],
+  "Chennai": [
+    "Koyambedu (CMBT)",
+    "Kilambakkam (KCBT)",
+    "Poonamallee",
+    "Porur",
+    "Vadapalani",
+    "Ashok Pillar (KK Nagar)",
+    "Guindy",
+    "Saidapet",
+    "Adyar",
+    "Pallavaram",
+    "Chromepet",
+    "Tambaram",
+    "Perungalathur",
+    "Vandalur"
+  ],
+  "Coimbatore": [
+    "Gandhipuram",
+    "Ukkadam",
+    "Singanallur",
+    "Lakshmi Mills",
+    "Hope College",
+    "Peelamedu",
+    "Saravanampatti",
+    "Podanur",
+    "Eachanari",
+    "Neelambur"
+  ],
+  "Madurai": [
+    "Mattuthavani (MGR Bus Stand)",
+    "Periyar Bus Stand",
+    "Arapalayam",
+    "Thirupparankundram",
+    "Thirumangalam"
+  ],
+  "Tiruchirappalli": [
+    "Central Bus Stand",
+    "Chatram Bus Stand",
+    "Panjapur (Integrated Bus Terminus)"
+  ],
+  "Salem": [
+    "Salem New Bus Stand",
+    "Salem Old Bus Stand",
+    "Five Roads"
+  ],
+  "Erode": [
+    "Erode Bus Stand",
+    "Erode Bypass"
+  ],
+  "Tiruppur": [
+    "Tiruppur New Bus Stand",
+    "Tiruppur Old Bus Stand"
+  ],
+  "Pollachi": [
+    "Pollachi New Bus Stand",
+    "Pollachi Old Bus Stand"
+  ],
+  "Ooty": [
+    "Ooty Bus Stand",
+    "Charing Cross"
+  ],
+  "Hosur": [
+    "Hosur Bus Stand",
+    "Hosur Bypass"
+  ],
+  "Krishnagiri": [
+    "Krishnagiri Bypass",
+    "Krishnagiri Bus Stand"
+  ],
+  "Vellore": [
+    "Vellore New Bus Stand",
+    "Katpadi"
+  ],
+  "Dindigul": [
+    "Dindigul Bus Stand",
+    "Dindigul Bypass"
+  ],
+  "Theni": [
+    "Theni New Bus Stand"
+  ],
+  "Tirunelveli": [
+    "Tirunelveli New Bus Stand",
+    "Palayamkottai Bus Stand",
+    "Tirunelveli Junction"
+  ],
+  "Nagercoil": [
+    "Anna Bus Stand",
+    "Vadasery Bus Stand"
+  ],
+  "Kanyakumari": [
+    "Kanyakumari Bus Stand"
+  ],
+  "Puducherry": [
+    "Puducherry New Bus Stand",
+    "Puducherry Old Bus Stand"
+  ],
+  "Hyderabad": [
+    "MGBS (Imlibun)",
+    "JBS (Jubilee Bus Station)",
+    "Ameerpet",
+    "Kukatpally",
+    "KPHB",
+    "Miyapur",
+    "Nizampet",
+    "LB Nagar",
+    "Dilsukhnagar",
+    "Mehdipatnam",
+    "Lakdikapool",
+    "Gachibowli",
+    "Shamshabad",
+    "Aramghar"
+  ],
+  "Tirupati": [
+    "Tirupati Bus Stand (Central)",
+    "Renigunta"
+  ],
+  "Vijayawada": [
+    "Pandit Nehru Bus Station (PNBS)",
+    "Benz Circle",
+    "Ramavarappadu Ring"
+  ],
+  "Thiruvananthapuram": [
+    "Thampanoor (Central Bus Station)",
+    "East Fort",
+    "Kesavadasapuram",
+    "Pattom",
+    "Ulloor",
+    "Kazhakkoottam",
+    "Technopark",
+    "Attingal",
+    "Balaramapuram",
+    "Neyyattinkara"
+  ],
+  "Kollam": [
+    "Kollam KSRTC Bus Stand",
+    "Chinnakada",
+    "Chavara",
+    "Karunagappally",
+    "Kottarakkara",
+    "Parippally",
+    "Neendakara"
+  ],
+  "Kayamkulam": [
+    "Kayamkulam KSRTC Bus Stand",
+    "Kayamkulam Bypass"
+  ],
+  "Haripad": [
+    "Haripad Bus Stand"
+  ],
+  "Alappuzha": [
+    "Alappuzha KSRTC Bus Stand",
+    "Alappuzha Bypass",
+    "Cherthala"
+  ],
+  "Kottayam": [
+    "Kottayam KSRTC Bus Stand",
+    "Nagampadam Bus Stand",
+    "Chingavanam",
+    "Ettumanoor"
+  ],
+  "Changanassery": [
+    "Changanassery KSRTC Bus Stand",
+    "Changanassery Bypass"
+  ],
+  "Thiruvalla": [
+    "Thiruvalla KSRTC Bus Stand",
+    "Thiruvalla Bypass"
+  ],
+  "Pathanamthitta": [
+    "Pathanamthitta KSRTC Bus Stand"
+  ],
+  "Adoor": [
+    "Adoor KSRTC Bus Stand"
+  ],
+  "Kochi (Ernakulam)": [
+    "Vyttila (Mobility Hub)",
+    "Edappally (Toll)",
+    "Palarivattom (Pipeline)",
+    "Kaloor",
+    "Kadavanthra",
+    "Ernakulam KSRTC Bus Stand",
+    "Ernakulam South (KSRTC South)",
+    "Kalamassery",
+    "Kundannoor",
+    "Thoppumpady",
+    "Fort Kochi"
+  ],
+  "Aluva": [
+    "Aluva Bypass (Metro Station)",
+    "Aluva KSRTC Bus Stand",
+    "Paravoor Kavala",
+    "Athani (Airport Junction)"
+  ],
+  "Angamaly": [
+    "Angamaly KSRTC Bus Stand",
+    "Angamaly Bypass"
+  ],
+  "Muvattupuzha": [
+    "Muvattupuzha KSRTC Bus Stand"
+  ],
+  "Thodupuzha": [
+    "Thodupuzha KSRTC Bus Stand"
+  ],
+  "Kattappana": [
+    "Kattappana Bus Stand"
+  ],
+  "Kumily": [
+    "Kumily Bus Stand"
+  ],
+  "Munnar": [
+    "Munnar KSRTC Bus Stand",
+    "Munnar Town"
+  ],
+  "Thrissur": [
+    "Thrissur KSRTC Bus Stand",
+    "Sakthan Thampuran Bus Stand (Shoranur Road)",
+    "Swaraj Round",
+    "Mannuthy",
+    "Ollur",
+    "Amala Hospital",
+    "Paliyekkara Toll Plaza"
+  ],
+  "Chalakudy": [
+    "Chalakudy Bus Stand",
+    "Chalakudy Bypass"
+  ],
+  "Kodakara": [
+    "Kodakara Bus Stand",
+    "Kodakara Under Bridge"
+  ],
+  "Guruvayur": [
+    "Guruvayur KSRTC Bus Stand",
+    "Guruvayur East Nada"
+  ],
+  "Palakkad": [
+    "Palakkad KSRTC Bus Stand",
+    "Palakkad Stadium (Private) Bus Stand",
+    "Kalmandapam",
+    "Kanjikode",
+    "Walayar",
+    "Alathur",
+    "Vadakkencherry"
+  ],
+  "Perinthalmanna": [
+    "Perinthalmanna Bus Stand"
+  ],
+  "Malappuram": [
+    "Malappuram Bus Stand",
+    "Kottakkal",
+    "Kondotty"
+  ],
+  "Manjeri": [
+    "Manjeri Bus Stand"
+  ],
+  "Tirur": [
+    "Tirur Bus Stand"
+  ],
+  "Kozhikode (Calicut)": [
+    "KSRTC Bus Stand (Mavoor Road)",
+    "Palayam (MM Ali Road)",
+    "New Bus Stand (Private)",
+    "Ramanattukara",
+    "Kunnamangalam (IIM)",
+    "Malaparamba",
+    "Medical College",
+    "Calicut University",
+    "Nadakkavu",
+    "Puthiyangadi",
+    "Feroke",
+    "Mavoor Road",
+    "Thondayad"
+  ],
+  "Thamarassery": [
+    "Thamarassery Bus Stand"
+  ],
+  "Vadakara": [
+    "Vadakara New Bus Stand",
+    "Vadakara Old Bus Stand"
+  ],
+  "Kalpetta": [
+    "Kalpetta KSRTC Bus Stand",
+    "Kalpetta New Bus Stand"
+  ],
+  "Sulthan Bathery": [
+    "Sulthan Bathery KSRTC Bus Stand",
+    "Sulthan Bathery Private Bus Stand"
+  ],
+  "Mananthavady": [
+    "Mananthavady Bus Stand"
+  ],
+  "Thalassery": [
+    "Thalassery New Bus Stand",
+    "Thalassery Old Bus Stand",
+    "Mahe"
+  ],
+  "Kannur": [
+    "Caltex (KSRTC Bus Stand)",
+    "Fort Road",
+    "Thavakkara (Central Bus Terminal)",
+    "Thazhe Chovva",
+    "Chala Bypass",
+    "Melechovva",
+    "Edakkad",
+    "Puthiyatheru",
+    "Muzhappilangad",
+    "Valapattanam",
+    "Pappinisseri",
+    "Dharmasala"
+  ],
+  "Mattannur": [
+    "Mattannur Bus Stand",
+    "Mattannur Airport Road"
+  ],
+  "Iritty": [
+    "Iritty Bus Stand"
+  ],
+  "Thaliparamba": [
+    "Thaliparamba Bus Stand",
+    "Dharmasala",
+    "Pushpagiri (Medical College)",
+    "Kanhirangad",
+    "Poovam",
+    "Chiravakku",
+    "Elamberam",
+    "Kalliasseri",
+    "Pappinisseri"
+  ],
+  "Payyanur": [
+    "Perumba (KSRTC / Payyanur)",
+    "Payyanur Bus Stand",
+    "Pilathara",
+    "Pariyaram Medical College",
+    "Ezhilode",
+    "Karivellur",
+    "Kalikadavu",
+    "Cheruvathur"
+  ],
+  "Kanhangad": [
+    "Kanhangad Bus Stand",
+    "Mavungal",
+    "Pallikkara",
+    "Bekal",
+    "Periya",
+    "Kalanad"
+  ],
+  "Kasaragod": [
+    "Kasaragod New Bus Stand",
+    "Vidyanagar",
+    "Chattanchal",
+    "Cherkala",
+    "Mulleria",
+    "Seethangoli",
+    "Kumbla",
+    "Uppala",
+    "Manjeshwar (Hosangadi)",
+    "Udma",
+    "Palakkunnu"
+  ]
+}
