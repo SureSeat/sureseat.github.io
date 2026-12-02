@@ -46,6 +46,8 @@
   const fareBox = $("fare-estimate"), fareLine = $("fare-line");
   let FARES = null;
   let lastFareText = "";
+  let wizardStep = 1;
+  let wizardMax = 1;
 
   /* ---------- helpers ---------- */
   function pad(n) { return String(n).padStart(2, "0"); }
@@ -502,20 +504,22 @@
       : formatINR(est.min) + "–" + formatINR(est.max);
     return "Estimated fare: " + range + " per seat (" + est.type + ")";
   }
+  function fareVisible() { return wizardStep === 1 || wizardStep === 2 || wizardStep === 4; }
+
   function updateFare() {
     lastFareText = "";
     const from = resolveCity(fromCity.value) || fromCity.dataset.city;
     const to = resolveCity(toCity.value) || toCity.dataset.city;
-    const type = busType.value || "Any";
+    const type = (busType && busType.value) || "Any";
     const est = estimateFare(from, to, type);
     if (!est) {
-      fareBox.hidden = true;
-      fareLine.textContent = "";
+      if (fareBox) fareBox.hidden = true;
+      if (fareLine) fareLine.textContent = "";
       return;
     }
     lastFareText = farePhrase(est);
-    fareLine.textContent = lastFareText + ".";
-    fareBox.hidden = false;
+    if (fareLine) fareLine.textContent = lastFareText + ".";
+    if (fareBox) fareBox.hidden = !fareVisible();
   }
 
   /* ---------- validation + message ---------- */
@@ -527,23 +531,28 @@
     return "+91 " + d.slice(0, 5) + " " + d.slice(5);
   }
 
-  function validate() {
+  function validate(step) {
     clearErrors();
     const errors = [];
-    function bad(input, errId, msg) {
+    function bad(input, errId, msg, at) {
       setError(errId, msg);
       if (input) markInvalid(input, true);
-      errors.push({ input: input, msg: msg });
+      errors.push({ input: input, msg: msg, step: at });
     }
+    const check1 = !step || step === 1;
+    const check2 = !step || step === 2;
+    const check3 = !step || step === 3;
 
     const from = resolveCity(fromCity.value);
     const to = resolveCity(toCity.value);
-    if (!clean(fromCity.value)) bad(fromCity, "err-from", "Choose where you are travelling from.");
-    else if (!from) bad(fromCity, "err-from", "Pick a city from the list.");
-    if (!clean(toCity.value)) bad(toCity, "err-to", "Choose where you are travelling to.");
-    else if (!to) bad(toCity, "err-to", "Pick a city from the list.");
-    if (from && to && from === to) {
-      bad(toCity, "err-to", "From and To can’t be the same city.");
+    if (check1) {
+      if (!clean(fromCity.value)) bad(fromCity, "err-from", "Choose where you are travelling from.", 1);
+      else if (!from) bad(fromCity, "err-from", "Pick a city from the list.", 1);
+      if (!clean(toCity.value)) bad(toCity, "err-to", "Choose where you are travelling to.", 1);
+      else if (!to) bad(toCity, "err-to", "Pick a city from the list.", 1);
+      if (from && to && from === to) {
+        bad(toCity, "err-to", "From and To can’t be the same city.", 1);
+      }
     }
 
     if (from) fromCity.value = from;
@@ -555,46 +564,52 @@
 
     const boarding = from ? resolveStop(from, fromStop.value) : "";
     const drop = to ? resolveStop(to, toStop.value) : "";
-    if (from) {
-      if (!boarding) bad(fromStop, "err-boarding", "Choose or type a boarding point.");
-      else fromStop.value = boarding;
+    if (check1) {
+      if (from) {
+        if (!boarding) bad(fromStop, "err-boarding", "Choose or type a boarding point.", 1);
+        else fromStop.value = boarding;
+      }
+      if (to) {
+        if (!drop) bad(toStop, "err-drop", "Choose or type a drop point.", 1);
+        else toStop.value = drop;
+      }
+      if (!dateInput.value) bad(dateInput, "err-date", "Choose your travel date.", 1);
+      else if (dateInput.value < isoDate(new Date())) bad(dateInput, "err-date", "Travel date can’t be in the past.", 1);
     }
-    if (to) {
-      if (!drop) bad(toStop, "err-drop", "Choose or type a drop point.");
-      else toStop.value = drop;
-    }
-
-    if (!dateInput.value) bad(dateInput, "err-date", "Choose your travel date.");
-    else if (dateInput.value < isoDate(new Date())) bad(dateInput, "err-date", "Travel date can’t be in the past.");
 
     const pax = Number(paxSelect.value);
-    if (!(pax >= 1 && pax <= MAX_PAX)) bad(paxSelect, "err-pax", "Choose how many passengers.");
+    if (check2) {
+      if (!(pax >= 1 && pax <= MAX_PAX)) bad(paxSelect, "err-pax", "Choose how many passengers.", 2);
+      if (timePref.value === "__specific" && !timeSpecific.value) {
+        bad(timeSpecific, "", "Choose a departure time, or pick “Any time”.", 2);
+      }
+    }
 
     const passengers = [];
     Array.from(passengersEl.querySelectorAll(".pax-row")).forEach(function (row, i) {
       const nameEl = row.querySelector(".p-name");
       const name = clean(nameEl.value);
-      if (name.length < 2) { bad(nameEl, "err-name-" + i, "Enter passenger " + (i + 1) + "’s name."); return; }
+      if (check3 && name.length < 2) { bad(nameEl, "err-name-" + i, "Enter passenger " + (i + 1) + "’s name.", 3); return; }
       const age = clean(row.querySelector(".p-age").value);
-      if (age && !(Number(age) >= 1 && Number(age) <= 99)) { bad(row.querySelector(".p-age"), "err-name-" + i, "Age should be between 1 and 99 (or leave blank)."); return; }
-      passengers.push({ name: name, age: age, gender: row.querySelector(".p-gender").value });
+      if (check3 && age && !(Number(age) >= 1 && Number(age) <= 99)) { bad(row.querySelector(".p-age"), "err-name-" + i, "Age should be between 1 and 99 (or leave blank).", 3); return; }
+      if (name.length >= 2) passengers.push({ name: name, age: age, gender: row.querySelector(".p-gender").value });
     });
 
     const phone = normalisePhone(phoneInput.value);
-    if (!clean(phoneInput.value)) bad(phoneInput, "err-phone", "Enter your phone number.");
-    else if (!phone) bad(phoneInput, "err-phone", "Enter a valid 10-digit Indian mobile number.");
-
-    if (timePref.value === "__specific" && !timeSpecific.value) {
-      bad(timeSpecific, "", "Choose a departure time, or pick “Any time”.");
+    if (check3) {
+      if (!clean(phoneInput.value)) bad(phoneInput, "err-phone", "Enter your phone number.", 3);
+      else if (!phone) bad(phoneInput, "err-phone", "Enter a valid 10-digit Indian mobile number.", 3);
     }
 
     if (errors.length) {
       formError.textContent = errors.length === 1 ? errors[0].msg : "Please fix the " + errors.length + " highlighted fields.";
       formError.classList.add("is-visible");
+      if (!step && errors[0].step && errors[0].step !== wizardStep) setWizardStep(errors[0].step, { silent: true });
       const firstInput = errors.map(function (e) { return e.input; }).find(Boolean);
-      if (firstInput) firstInput.focus();
+      if (firstInput && firstInput.focus && !firstInput.disabled) firstInput.focus();
       return null;
     }
+    if (step && step !== 4) return { ok: true };
     return { from: from, to: to, boarding: boarding, drop: drop, date: dateInput.value, pax: pax, passengers: passengers, phone: phone };
   }
 
@@ -717,11 +732,12 @@
     } else { done(false); }
   });
 
-  /* Pre-fill from popular routes */
+  /* Popular routes section is currently removed; keep this no-op-safe if it returns. */
   document.querySelectorAll(".route-card").forEach(function (card) {
     card.addEventListener("click", function () {
-      fromCity.value = card.dataset.from;
-      toCity.value = card.dataset.to;
+      if (!fromCity || !toCity) return;
+      fromCity.value = card.dataset.from || "";
+      toCity.value = card.dataset.to || "";
       applyCity(fromCity, fromStop, "boarding", "err-from");
       applyCity(toCity, toStop, "drop", "err-to");
     });
@@ -729,28 +745,164 @@
 
   /* ---------- header menu ---------- */
   function closeMenu() {
-    nav.classList.remove("is-open");
-    menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.setAttribute("aria-label", "Open menu");
+    if (nav) nav.classList.remove("is-open");
+    if (menuToggle) {
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Open menu");
+    }
   }
-  menuToggle.addEventListener("click", function () {
-    const open = nav.classList.toggle("is-open");
-    menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  });
-  nav.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", closeMenu); });
+  if (menuToggle && nav) {
+    menuToggle.addEventListener("click", function () {
+      const open = nav.classList.toggle("is-open");
+      menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    });
+    nav.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", closeMenu); });
+  }
+
+
+  function reviewEsc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function reviewBlock(step, title, lines) {
+    return '<section class="review-block"><div class="review-head"><h3>' + reviewEsc(title) + '</h3>' +
+      '<button type="button" class="review-edit" data-goto="' + step + '">Edit</button></div>' +
+      lines.filter(Boolean).map(function (line) { return "<p>" + reviewEsc(line) + "</p>"; }).join("") +
+      "</section>";
+  }
+  function renderReview() {
+    const root = $("booking-review");
+    if (!root) return;
+    const from = resolveCity(fromCity.value) || clean(fromCity.value) || "—";
+    const to = resolveCity(toCity.value) || clean(toCity.value) || "—";
+    const boarding = clean(fromStop.value) || "—";
+    const drop = clean(toStop.value) || "—";
+    const date = dateInput.value ? formatDate(dateInput.value) : "—";
+    const time = timePref.value === "__specific"
+      ? (timeSpecific.value ? "Around " + format12h(timeSpecific.value) : "Specific time")
+      : (timePref.value || "Any time");
+    const operator = clean(operatorInput.value) || "Any";
+    const prefs = PREFS.filter(function (p) { return chosenPrefs.has(p); });
+    const pax = Number(paxSelect.value) || 1;
+    const paxLines = Array.from(passengersEl.querySelectorAll(".pax-row")).map(function (row, i) {
+      const name = clean(row.querySelector(".p-name").value) || ("Passenger " + (i + 1));
+      const extra = [clean(row.querySelector(".p-age").value), row.querySelector(".p-gender").value].filter(Boolean).join(", ");
+      return name + (extra ? " (" + extra + ")" : "");
+    });
+    const phone = clean(phoneInput.value) || "—";
+    root.innerHTML =
+      reviewBlock(1, "Route and date", [from + " → " + to, "Boarding: " + boarding, "Drop: " + drop, "Date: " + date]) +
+      reviewBlock(2, "Seat and bus preferences", [
+        "Departure: " + time,
+        "Bus type: " + (busType.value || "Any"),
+        "Operator: " + operator,
+        "Seats: " + pax + " · Preference: " + (prefs.length ? prefs.join(", ") : "No preference"),
+        lastFareText || ""
+      ]) +
+      reviewBlock(3, "Passengers", paxLines.concat(["Phone: " + phone]));
+  }
+
+  function setWizardStep(n, opts) {
+    n = Math.max(1, Math.min(4, Number(n) || 1));
+    wizardStep = n;
+    if (n > wizardMax) wizardMax = n;
+    window.__sureseatWizardStep = n;
+    for (let i = 1; i <= 4; i++) {
+      const el = $("wizard-step-" + i);
+      if (el) el.hidden = i !== n;
+    }
+    document.querySelectorAll("#wizard-progress li").forEach(function (li, idx) {
+      const s = idx + 1;
+      li.classList.toggle("is-current", s === n);
+      li.classList.toggle("is-done", s < n);
+      const btn = li.querySelector(".wizard-num");
+      if (btn) {
+        if (s === n) btn.setAttribute("aria-current", "step");
+        else btn.removeAttribute("aria-current");
+      }
+    });
+    const back = $("wizard-back");
+    const next = $("wizard-next");
+    if (back) back.hidden = n === 1;
+    if (next) next.hidden = n === 4;
+    updateFare();
+    if (n === 4) renderReview();
+    if (!opts || !opts.silent) {
+      const stepEl = $("wizard-step-" + n);
+      if (stepEl && stepEl.scrollIntoView) stepEl.scrollIntoView({ block: "nearest" });
+    }
+  }
+  function onWizardNext() {
+    if (!validate(wizardStep)) return;
+    setWizardStep(wizardStep + 1);
+  }
+  function onWizardBack() { setWizardStep(wizardStep - 1); }
+  function onWizardGoto(n) {
+    n = Number(n);
+    if (!(n >= 1 && n <= 4)) return;
+    if (n > wizardMax) return;
+    setWizardStep(n);
+  }
+  window.__sureseatGoStep = onWizardGoto;
+
+  if ($("wizard-next")) $("wizard-next").addEventListener("click", onWizardNext);
+  if ($("wizard-back")) $("wizard-back").addEventListener("click", onWizardBack);
+  if ($("wizard-progress")) {
+    $("wizard-progress").addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-goto]");
+      if (!btn) return;
+      e.preventDefault();
+      onWizardGoto(btn.getAttribute("data-goto"));
+    });
+  }
+  const reviewRoot = $("booking-review");
+  if (reviewRoot) {
+    reviewRoot.addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-goto]");
+      if (!btn) return;
+      e.preventDefault();
+      onWizardGoto(btn.getAttribute("data-goto"));
+    });
+  }
+
+
+
+  function hookWaFloat() {
+    const bubble = $("wa-float");
+    if (!bubble || typeof IntersectionObserver !== "function") return;
+    const targets = ["booking-form", "contact-whatsapp"].map($).filter(Boolean);
+    if (!targets.length) return;
+    const seen = new Set();
+    function sync() {
+      const hide = seen.size > 0;
+      document.body.classList.toggle("wa-float-away", hide);
+      bubble.setAttribute("aria-hidden", hide ? "true" : "false");
+      if (hide) bubble.setAttribute("tabindex", "-1");
+      else bubble.removeAttribute("tabindex");
+    }
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) seen.add(entry.target);
+        else seen.delete(entry.target);
+      });
+      sync();
+    }, { root: null, threshold: 0, rootMargin: "12px" });
+    targets.forEach(function (el) { io.observe(el); });
+  }
 
   /* ---------- init ---------- */
   setMinDate();
   buildPaxOptions();
   renderPassengers();
   buildChips();
+  setWizardStep(1, { silent: true });
+  hookWaFloat();
 
   fetch("data/stops.json", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(function (stops) { STOPS = stops; })
     .catch(function () {
-      formError.textContent = "Couldn’t load the list of stops. Please refresh, or message us on WhatsApp +91 62822 55758.";
+      formError.textContent = "Couldn’t load the list of stops. Please refresh, or message us on WhatsApp.";
       formError.classList.add("is-visible");
     });
 

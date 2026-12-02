@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="SureSeat books intercity buses between Kerala, Karnataka, Tamil Nadu and Telangana. Choose your boarding and drop points, send your request on WhatsApp, and get your ticket on WhatsApp.">
+  <meta name="description" content="SureSeat books intercity buses all over South India. Choose your boarding and drop points, send your request on WhatsApp, and get your ticket on WhatsApp.">
   <meta name="theme-color" content="#111111">
   <title>SureSeat — Bus tickets booked on WhatsApp</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -80,7 +80,6 @@
       </button>
 
       <nav class="nav" id="site-nav" aria-label="Primary">
-        <a href="#routes">Routes</a>
         <a href="#why">Why SureSeat</a>
         <a href="#how">How it works</a>
         <div class="auth-slot" id="auth-slot"></div>
@@ -125,7 +124,7 @@
         <div>
           <p class="eyebrow">Intercity bus booking on WhatsApp</p>
           <h1>Pick your trip. We book your seat.</h1>
-          <p class="hero-lead">Choose your route, boarding point and drop point, tell us your seat preference, and send it to us on WhatsApp. We check live availability, confirm your seat and send your ticket on WhatsApp.</p>
+          <p class="hero-lead">Bookings all over South India. Choose your route, boarding point and drop point, tell us your seat preference, and send it to us on WhatsApp. We check live availability, confirm your seat and send your ticket on WhatsApp.</p>
           <p class="hero-actions"><a class="btn btn-primary" href="#book">Start a booking request</a><a class="btn btn-outline" href="https://wa.me/916282255758" target="_blank" rel="noopener">Chat on WhatsApp</a></p>
         </div>
         <svg class="hero-art" viewBox="0 0 420 300" role="img" aria-label="Illustration of a modern coach on a night road">
@@ -186,7 +185,7 @@
           </div>
           <div id="panel-book" role="tabpanel" aria-labelledby="tab-book" hidden>
           <h2>Request a booking</h2>
-          <p class="search-note">Fill in your trip and tap <strong>Book on WhatsApp</strong>. Your details open in a WhatsApp chat with us — we confirm availability, fare and seat, then send your ticket there.</p>
+          <p class="search-note">Tell us your trip in a few steps, review it, then tap <strong>Book on WhatsApp</strong>. We confirm availability, fare and seat, then send your ticket there.</p>
           <div class="auth-guest-note" id="auth-guest-note">
             <p>You can book as a guest — sign-in is optional. Sign in with Google or an email link only if you want favourite routes and passengers saved for any phone.</p>
             <button type="button" class="btn btn-ghost" id="signin-open-card">Sign in</button>
@@ -197,8 +196,18 @@
           </div>
 
           <form class="booking-form" id="booking-form" action="#" method="get" novalidate>
+            <div class="wizard-progress" id="wizard-progress" role="navigation" aria-label="Booking steps">
+              <ol>
+                <li class="is-current"><button type="button" class="wizard-num" data-goto="1" aria-current="step">1</button><span class="wizard-label">Route</span></li>
+                <li><button type="button" class="wizard-num" data-goto="2">2</button><span class="wizard-label">Preferences</span></li>
+                <li><button type="button" class="wizard-num" data-goto="3">3</button><span class="wizard-label">Passengers</span></li>
+                <li><button type="button" class="wizard-num" data-goto="4">4</button><span class="wizard-label">Review</span></li>
+              </ol>
+            </div>
+
+            <div class="wizard-step" id="wizard-step-1" data-step="1">
             <fieldset class="form-block">
-              <legend>1. Route</legend>
+              <legend>1. Route and date</legend>
               <div class="route-pickers">
                 <div class="route-col">
                   <div class="field">
@@ -243,16 +252,18 @@
                 </div>
               </div>
               <p class="hint">Boarding and drop points are common stops. Operators sometimes change the exact pick-up spot — we confirm it for your bus. Not listed? Type your own point.</p>
+              <div class="field date-field">
+                <label for="travel-date">Travel date</label>
+                <input id="travel-date" name="date" type="date" required aria-describedby="err-date">
+                <span class="field-error" id="err-date" role="alert"></span>
+              </div>
             </fieldset>
+            </div>
 
+            <div class="wizard-step" id="wizard-step-2" data-step="2" hidden>
             <fieldset class="form-block">
-              <legend>2. When and which bus</legend>
+              <legend>2. Seat and bus preferences</legend>
               <div class="grid grid-3">
-                <div class="field">
-                  <label for="travel-date">Travel date</label>
-                  <input id="travel-date" name="date" type="date" required aria-describedby="err-date">
-                  <span class="field-error" id="err-date" role="alert"></span>
-                </div>
                 <div class="field">
                   <label for="time-pref">Preferred departure</label>
                   <select id="time-pref" name="time">
@@ -276,33 +287,24 @@
                     <option>KSRTC</option>
                   </select>
                 </div>
-              </div>
-              <div class="field">
-                <label for="operator">Preferred bus / operator <span class="opt">(optional)</span></label>
-                <input id="operator" name="operator" type="text" maxlength="60" placeholder="e.g. Kallada, SRS, KSRTC — or leave blank">
-              </div>
-              <div class="fare-estimate" id="fare-estimate" hidden role="status" aria-live="polite">
-                <p class="fare-line" id="fare-line"></p>
-                <p class="fare-note">Approximate; final price confirmed on WhatsApp.</p>
-              </div>
-            </fieldset>
-
-            <fieldset class="form-block">
-              <legend>3. Seats</legend>
-              <div class="grid grid-3 seats-top">
                 <div class="field">
                   <label for="pax">Number of passengers</label>
                   <select id="pax" name="pax" required aria-describedby="err-pax"></select>
                   <span class="field-error" id="err-pax" role="alert"></span>
                 </div>
               </div>
-
+              <div class="field">
+                <label for="operator">Preferred bus / operator <span class="opt">(optional)</span></label>
+                <input id="operator" name="operator" type="text" maxlength="60" placeholder="e.g. Kallada, SRS, KSRTC — or leave blank">
+              </div>
               <p class="pref-title" id="pref-label">Seat preference <span class="pref-flag">Preference only - final seat confirmed by us</span></p>
               <div class="chips" id="pref-chips" role="group" aria-labelledby="pref-label"></div>
             </fieldset>
+            </div>
 
+            <div class="wizard-step" id="wizard-step-3" data-step="3" hidden>
             <fieldset class="form-block">
-              <legend>4. Passengers</legend>
+              <legend>3. Passenger details</legend>
               <div class="saved-box" id="saved-passengers" hidden>
                 <p class="saved-label">Saved passengers</p>
                 <div class="saved-chips" id="saved-passengers-list" role="list"></div>
@@ -314,19 +316,35 @@
                 <span class="field-error" id="err-phone" role="alert"></span>
               </div>
             </fieldset>
+            </div>
 
+            <div class="wizard-step" id="wizard-step-4" data-step="4" hidden>
+            <fieldset class="form-block">
+              <legend>4. Review your request</legend>
+              <div id="booking-review" class="booking-review"></div>
+            </fieldset>
             <div class="account-actions" id="account-actions" hidden>
               <button type="button" class="btn btn-ghost" id="save-route-btn">Save this route</button>
               <button type="button" class="btn btn-ghost" id="save-passengers-btn">Save these passengers</button>
               <span class="save-status" id="save-status" role="status"></span>
             </div>
-            <p class="form-error" id="form-error" role="alert"></p>
             <div class="submit-row">
               <button class="btn btn-whatsapp" type="submit" id="book-btn">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
                 Book on WhatsApp
               </button>
               <p class="hint">Opens WhatsApp in a new tab with your request ready to send. Nothing is booked or charged until we confirm with you.</p>
+            </div>
+            </div>
+
+            <div class="fare-estimate" id="fare-estimate" hidden role="status" aria-live="polite">
+              <p class="fare-line" id="fare-line"></p>
+              <p class="fare-note">Approximate; final price confirmed on WhatsApp.</p>
+            </div>
+            <p class="form-error" id="form-error" role="alert"></p>
+            <div class="wizard-nav" id="wizard-nav">
+              <button type="button" class="btn btn-ghost" id="wizard-back" hidden>Back</button>
+              <button type="button" class="btn btn-primary" id="wizard-next">Next</button>
             </div>
           </form>
 
@@ -384,40 +402,6 @@
       </div>
     </section>
 
-    <section class="block" id="routes">
-      <div class="wrap">
-        <p class="section-kicker">Popular routes</p>
-        <h2 class="section-title">Between Kerala and the rest of South India</h2>
-        <p class="section-lead">Tap a route to fill in the booking form. Fares and timings depend on the bus and date — we share them when we confirm.</p>
-        <div class="route-grid">
-          <a class="route-card" href="#book" data-from="Bengaluru" data-to="Thaliparamba">
-            <div class="route-cities">Bengaluru <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg> Thaliparamba</div>
-            <div class="route-foot"><span>Overnight coaches</span><strong>Request seat</strong></div>
-          </a>
-          <a class="route-card" href="#book" data-from="Bengaluru" data-to="Kannur">
-            <div class="route-cities">Bengaluru <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg> Kannur</div>
-            <div class="route-foot"><span>Overnight coaches</span><strong>Request seat</strong></div>
-          </a>
-          <a class="route-card" href="#book" data-from="Bengaluru" data-to="Kozhikode (Calicut)">
-            <div class="route-cities">Bengaluru <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg> Kozhikode</div>
-            <div class="route-foot"><span>Day &amp; night coaches</span><strong>Request seat</strong></div>
-          </a>
-          <a class="route-card" href="#book" data-from="Bengaluru" data-to="Payyanur">
-            <div class="route-cities">Bengaluru <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg> Payyanur</div>
-            <div class="route-foot"><span>Overnight coaches</span><strong>Request seat</strong></div>
-          </a>
-          <a class="route-card" href="#book" data-from="Thiruvananthapuram" data-to="Bengaluru">
-            <div class="route-cities">Thiruvananthapuram <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg> Bengaluru</div>
-            <div class="route-foot"><span>Long-distance coaches</span><strong>Request seat</strong></div>
-          </a>
-          <a class="route-card" href="#book" data-from="Hyderabad" data-to="Kozhikode (Calicut)">
-            <div class="route-cities">Hyderabad <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg> Kozhikode</div>
-            <div class="route-foot"><span>Sleeper coaches</span><strong>Request seat</strong></div>
-          </a>
-        </div>
-      </div>
-    </section>
-
     <section class="block steps-band" id="how">
       <div class="wrap">
         <p class="section-kicker">How it works</p>
@@ -460,23 +444,22 @@
         </svg>
             <span class="logo-word">Sure<span>Seat</span></span>
           </a>
-          <p>SureSeat books intercity bus tickets for travellers between Kerala, Karnataka, Tamil Nadu and Telangana. Request on the site, confirm and receive your ticket on WhatsApp.</p>
+          <p>SureSeat books intercity bus tickets for travellers all over South India. Request on the site, confirm and receive your ticket on WhatsApp.</p>
         </div>
         <div>
           <h2>Explore</h2>
           <ul>
             <li><a href="#book">Book a seat</a></li>
-            <li><a href="#routes">Popular routes</a></li>
             <li><a href="#why">Why SureSeat</a></li>
             <li><a href="#how">How it works</a></li>
           </ul>
         </div>
-        <div>
+        <div class="footer-contact">
           <h2>Contact</h2>
-          <ul>
-            <li><a href="https://wa.me/916282255758" target="_blank" rel="noopener">WhatsApp +91 62822 55758</a></li>
-            <li>South India</li>
-          </ul>
+          <a class="btn-whatsapp" id="contact-whatsapp" href="https://wa.me/916282255758" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+            <span>Chat on WhatsApp</span>
+          </a>
         </div>
       </div>
       <div class="legal">

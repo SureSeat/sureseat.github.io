@@ -772,6 +772,29 @@ section.block {
 
 .site-footer a:hover { color: var(--orange-600); text-decoration: underline; }
 
+.btn-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 16px 0 14px;
+  border-radius: var(--radius-md);
+  background: #25d366;
+  color: #062b14 !important;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none !important;
+  box-shadow: var(--shadow-sm);
+}
+.btn-whatsapp:hover,
+.btn-whatsapp:focus-visible {
+  background: #3be07c;
+  color: #062b14 !important;
+  text-decoration: none !important;
+  outline: none;
+}
+.btn-whatsapp svg { display: block; flex-shrink: 0; }
+
 .legal {
   display: flex;
   justify-content: space-between;
@@ -812,6 +835,125 @@ section.block {
 .booking-card h2 { font-size: 1.35rem; }
 
 .booking-form { display: grid; gap: 22px; }
+
+.wizard-progress { margin: 0 0 4px; }
+.wizard-progress ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+}
+.wizard-progress li {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+}
+.wizard-progress li + li::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--line);
+  z-index: 0;
+}
+.wizard-progress li.is-done + li::before { background: var(--orange-500); }
+.wizard-num {
+  appearance: none;
+  position: relative;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  line-height: 1;
+}
+.wizard-progress li.is-current .wizard-num {
+  background: var(--orange-500);
+  border-color: var(--orange-500);
+  color: var(--navy-950);
+  cursor: default;
+}
+.wizard-progress li.is-done .wizard-num {
+  background: var(--cream-100);
+  border-color: var(--orange-500);
+  color: var(--ink);
+}
+.wizard-progress li.is-current .wizard-label { color: var(--ink); }
+.wizard-num:hover:not([aria-current="step"]) { border-color: var(--orange-500); color: var(--ink); }
+.wizard-label { line-height: 1.2; }
+@media (max-width: 520px) {
+  .wizard-label { font-size: 0.7rem; }
+}
+
+.wizard-step[hidden] { display: none !important; }
+.date-field { max-width: 16rem; margin-top: 16px; }
+
+.wizard-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.wizard-nav .btn { min-width: 120px; }
+
+.booking-review { display: grid; gap: 10px; }
+.review-block {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--cream-50);
+}
+.review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+}
+.review-head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.review-edit {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.88rem;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.review-edit:hover,
+.review-edit:focus-visible { background: var(--cream-200); outline: none; }
+.review-block p { margin: 0; color: var(--muted); font-size: 0.95rem; line-height: 1.45; }
+.review-block p + p { margin-top: 4px; }
+
 
 .form-block {
   border: 0;
@@ -1539,6 +1681,19 @@ body.auth-modal-open { overflow: hidden; }
 
 .wa-float:hover { background: #3be07c; color: #062b14; }
 .wa-float:focus-visible { outline-color: var(--navy-900); }
+
+body.wa-float-away .wa-float {
+  display: none !important;
+}
+
+/* Keep page-bottom actions clear of the bubble when it is showing */
+body:not(.wa-float-away):not(.auth-pending):not(.is-choosing) .site-footer {
+  padding-bottom: 96px;
+}
+body:not(.wa-float-away):not(.auth-pending):not(.is-choosing) .panel-home,
+body:not(.wa-float-away):not(.auth-pending):not(.is-choosing) .panel-profile {
+  padding-bottom: 88px;
+}
 
 .route-card .route-foot strong { color: var(--orange-600); font-size: 0.9rem; }
 
