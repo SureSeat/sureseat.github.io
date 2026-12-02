@@ -157,12 +157,32 @@ function setGate(mode) {
   document.body.classList.add(mode === "choice" ? "is-choosing" : mode === "pending" ? "auth-pending" : "is-ready");
   const screen = $("choice-screen");
   if (screen) screen.hidden = mode !== "choice";
+  syncAdminLink();
+}
+function syncAdminLink() {
+  const el = $("nav-admin");
+  if (!el) return;
+  // Only on the first-visit choice screen — never after guest or sign-in.
+  const on = document.body.classList.contains("is-choosing") && !currentUser;
+  el.hidden = !on;
+  syncHeaderAuth();
+}
+function syncHeaderAuth() {
+  const signin = $("signin-open");
+  const signout = $("signout-btn");
+  const ready = document.body.classList.contains("is-ready");
+  if (signin) signin.hidden = !(ready && !currentUser);
+  if (signout) signout.hidden = !(ready && currentUser);
 }
 function showChoice(msg) {
   setGate("choice");
   setText($("choice-status"), msg || "");
 }
-function enterSite() { setGate("ready"); }
+function enterSite() {
+  setGate("ready");
+  if (typeof window.__sureseatIntroDone === "function") window.__sureseatIntroDone();
+}
+
 function statusEl() {
   const screen = $("choice-screen");
   if (screen && !screen.hidden && $("choice-status")) return $("choice-status");
@@ -252,29 +272,53 @@ function renderAuthSlot() {
     const label = (profile.displayName || currentUser.displayName || currentUser.email || "Signed in");
     slot.innerHTML =
       '<a class="nav-profile" href="#profile" id="nav-profile">Profile</a>' +
-      '<span class="auth-user-name" title="' + esc(currentUser.email || "") + '">' + esc(label) + '</span>' +
-      '<button class="nav-signout" type="button" id="signout-btn">Sign out</button>';
+      '<span class="auth-user-name" title="' + esc(currentUser.email || "") + '">' + esc(label) + '</span>';
   } else {
-    slot.innerHTML = '<button class="nav-signin" type="button" id="signin-open">Sign in</button>';
+    slot.innerHTML = "";
   }
+  syncHeaderAuth();
 }
 
 /* ---------- tabs ---------- */
 function showTab(name) {
-  tab = currentUser && name === "profile" ? "profile" : "book";
-  show($("cust-tabs"), Boolean(currentUser));
-  document.querySelectorAll(".cust-tab").forEach(function (b) {
+  if (!currentUser) {
+    tab = "book";
+    show($("cust-tabs"), false);
+    show($("panel-home"), false);
+    show($("panel-book"), true);
+    show($("panel-profile"), false);
+    syncAdminLink();
+    return;
+  }
+  tab = (name === "book" || name === "profile" || name === "home") ? name : "home";
+  show($("cust-tabs"), true);
+  document.querySelectorAll("#cust-tabs .cust-tab").forEach(function (b) {
     const on = b.getAttribute("data-tab") === tab;
     b.classList.toggle("is-active", on);
     b.setAttribute("aria-selected", on ? "true" : "false");
     b.tabIndex = on ? 0 : -1;
   });
+  show($("panel-home"), tab === "home");
   show($("panel-book"), tab === "book");
   show($("panel-profile"), tab === "profile");
+  if (tab === "home") renderHome();
   if (tab === "profile") {
     renderProfile();
     if (bookings === null) loadBookings();
   }
+  syncAdminLink();
+}
+function renderHome() {
+  const title = $("home-title");
+  if (!title) return;
+  const raw = ((profile && profile.displayName) || (currentUser && currentUser.displayName) || "").trim();
+  title.textContent = raw ? ("Welcome, " + raw) : "Welcome back";
+}
+function landingTab() {
+  const h = location.hash;
+  if (h === "#profile") return "profile";
+  if (h === "#book") return "book";
+  return "home";
 }
 
 /* ---------- Book tab: quick-picks ---------- */
@@ -403,8 +447,7 @@ function renderProfile() {
     : '<p class="saved-empty">No saved routes yet.</p>';
 
   root.innerHTML =
-    '<div class="pf-head"><div><h2>Your profile</h2><p class="pf-email">' + esc(currentUser.email || "") + '</p></div>' +
-    '<button type="button" class="btn btn-ghost" id="pf-signout">Sign out</button></div>' +
+    '<div class="pf-head"><div><h2>Your profile</h2><p class="pf-email">' + esc(currentUser.email || "") + '</p></div></div>' +
 
     '<section class="pf-card" aria-labelledby="pf-h-details"><h3 id="pf-h-details">Your details</h3>' +
       '<form id="pf-details-form" novalidate><div class="pf-form-grid pf-form-grid-2">' +
@@ -422,7 +465,9 @@ function renderProfile() {
       (routeEditing ? routeForm(editRoute) : routeList) + '</section>' +
 
     '<section class="pf-card" aria-labelledby="pf-h-bookings"><div class="pf-title"><h3 id="pf-h-bookings">My bookings</h3>' +
-      '<button type="button" class="btn btn-ghost pf-add" id="pf-refresh">Refresh</button></div><div id="pf-bookings-body">' + bookingsBodyHtml() + '</div></section>';
+      '<button type="button" class="btn btn-ghost pf-add" id="pf-refresh">Refresh</button></div><div id="pf-bookings-body">' + bookingsBodyHtml() + '</div></section>' +
+
+    '<div class="pf-signout-row"><button type="button" class="btn btn-ghost" id="pf-signout">Sign out</button></div>';
 
   if (routeEditing) wireRouteCombos();
   if (paxEditing && $("pf-pax-name")) $("pf-pax-name").focus();
@@ -610,9 +655,30 @@ function onDocClick(e) {
     return;
   }
   if (e.target.closest("#signout-btn")) { const api = formApi(); if (api && api.closeNav) api.closeNav(); setGuestChosen(); doSignOut(); return; }
-  const np = e.target.closest("#nav-profile");
-  if (np) { e.preventDefault(); const api = formApi(); if (api && api.closeNav) api.closeNav(); showTab("profile"); scrollToBook(); return; }
-  const tabBtn = e.target.closest(".cust-tab");
+  const apiNav = formApi();
+  if (e.target.closest("#hub-book")) { showTab("book"); scrollToBook(); return; }
+  if (e.target.closest("#hub-profile") || e.target.closest("#nav-profile")) {
+    e.preventDefault();
+    if (apiNav && apiNav.closeNav) apiNav.closeNav();
+    showTab("profile");
+    scrollToBook();
+    return;
+  }
+  if (e.target.closest("#tab-home, #nav-home, a[href='#home']")) {
+    e.preventDefault();
+    if (apiNav && apiNav.closeNav) apiNav.closeNav();
+    showTab("home");
+    scrollToBook();
+    return;
+  }
+  if (currentUser && e.target.closest('a.logo[href="#top"], a[href="#top"]')) {
+    e.preventDefault();
+    if (apiNav && apiNav.closeNav) apiNav.closeNav();
+    showTab("home");
+    scrollToBook();
+    return;
+  }
+  const tabBtn = e.target.closest("#cust-tabs .cust-tab");
   if (tabBtn) { showTab(tabBtn.getAttribute("data-tab")); return; }
   if (e.target.closest('a[href="#book"]')) {
     if (currentUser) { showTab("book"); return; }
@@ -641,10 +707,13 @@ function onDocClick(e) {
 
 function onTabKeys(e) {
   if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-  const t = e.target.closest(".cust-tab");
+  const t = e.target.closest("#cust-tabs .cust-tab");
   if (!t) return;
   e.preventDefault();
-  const next = t.getAttribute("data-tab") === "book" ? "profile" : "book";
+  const order = ["home", "book", "profile"];
+  const i = order.indexOf(t.getAttribute("data-tab"));
+  if (i < 0) return;
+  const next = order[e.key === "ArrowRight" ? (i + 1) % order.length : (i + order.length - 1) % order.length];
   showTab(next);
   const nb = $("tab-" + next);
   if (nb) nb.focus();
@@ -679,7 +748,7 @@ function bindUi() {
   if ($("save-passengers-btn")) $("save-passengers-btn").addEventListener("click", quickSavePassengers);
   const pp = $("panel-profile");
   if (pp) { pp.addEventListener("click", onProfileClick); pp.addEventListener("submit", onProfileSubmit); }
-  window.addEventListener("hashchange", function () { if (currentUser && location.hash === "#profile") showTab("profile"); });
+  window.addEventListener("hashchange", function () { if (currentUser) showTab(landingTab()); });
   window.__sureseatAuthReady = true;
 }
 
@@ -727,9 +796,8 @@ async function onUser(user) {
   renderQuickPicks();
   closeModal();
   enterSite();
-  const wantProfile = location.hash === "#profile";
-  showTab(wantProfile ? "profile" : "book");
-  if (justSignedIn) { justSignedIn = false; if (!wantProfile) scrollToBook(); }
+  showTab(landingTab());
+  if (justSignedIn) { justSignedIn = false; if (landingTab() !== "profile") scrollToBook(); }
   window.__sureseatGateReady = true;
 }
 

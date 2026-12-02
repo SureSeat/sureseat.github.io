@@ -4,16 +4,59 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="SureSeat books intercity buses between Kerala, Karnataka, Tamil Nadu and Telangana. Choose your boarding and drop points, send your request on WhatsApp, and get your ticket on WhatsApp.">
-  <meta name="theme-color" content="#0B1F3A">
+  <meta name="theme-color" content="#111111">
   <title>SureSeat — Bus tickets booked on WhatsApp</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      try {
+        var q = String(location.search || "");
+        var skip = window.__sureseatSkipIntro === true
+          || q.indexOf("skipIntro=1") !== -1
+          || sessionStorage.getItem("sureseatSkipIntro") === "1"
+          || sessionStorage.getItem("sureseatIntro") === "1"
+          || sessionStorage.getItem("sureseatGuest") === "1"
+          || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+        document.documentElement.classList.add(skip ? "intro-done" : "intro-playing");
+      } catch (e) {
+        document.documentElement.classList.add("intro-done");
+      }
+    })();
+  </script>
 </head>
 <body class="auth-pending">
   <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="intro-screen" id="intro-screen" role="button" tabindex="-1" aria-label="Skip intro">
+    <div class="intro-stage">
+      <div class="intro-motion" aria-hidden="true">
+        <span class="intro-streak intro-streak-1"></span>
+        <span class="intro-streak intro-streak-2"></span>
+        <span class="intro-streak intro-streak-3"></span>
+        <svg class="intro-bus" viewBox="0 0 240 110" width="240" height="110">
+          <rect x="28" y="30" width="184" height="50" rx="16" fill="#FF6A1A"/>
+          <rect x="52" y="20" width="128" height="18" rx="8" fill="#FF6A1A"/>
+          <path d="M196 38h16c6 0 10 5 10 11v20c0 6-4 11-10 11h-16V38z" fill="#FF6A1A"/>
+          <rect x="40" y="38" width="38" height="22" rx="5" fill="#FFF3EB"/>
+          <rect x="86" y="38" width="38" height="22" rx="5" fill="#FFF3EB"/>
+          <rect x="132" y="38" width="38" height="22" rx="5" fill="#FFF3EB"/>
+          <rect x="178" y="38" width="30" height="22" rx="5" fill="#FFF6F0"/>
+          <rect x="28" y="66" width="194" height="6" fill="#E85D12"/>
+          <rect x="214" y="54" width="8" height="8" rx="2" fill="#FFF3EB"/>
+          <circle cx="74" cy="88" r="13" fill="#111111"/>
+          <circle cx="74" cy="88" r="5.5" fill="#E8E6E3"/>
+          <circle cx="176" cy="88" r="13" fill="#111111"/>
+          <circle cx="176" cy="88" r="5.5" fill="#E8E6E3"/>
+        </svg>
+      </div>
+      <p class="intro-wordmark">Sure<span>Seat</span></p>
+      <p class="intro-tagline">Get your seat now</p>
+    </div>
+  </div>
 
   <header class="site-header">
     <div class="wrap header-inner">
@@ -40,12 +83,14 @@
         <a href="#routes">Routes</a>
         <a href="#why">Why SureSeat</a>
         <a href="#how">How it works</a>
-        <div class="auth-slot" id="auth-slot">
-          <button class="nav-signin" type="button" id="signin-open">Sign in</button>
-        </div>
+        <div class="auth-slot" id="auth-slot"></div>
         <a class="nav-cta" href="#book">Book a seat</a>
       </nav>
-      <a class="nav-admin" href="admin.html" id="nav-admin">Admin</a>
+      <div class="header-corner" id="header-corner">
+        <button class="header-auth-btn" type="button" id="signin-open" hidden>Sign in</button>
+        <button class="header-auth-btn" type="button" id="signout-btn" hidden>Sign out</button>
+        <a class="nav-admin" href="admin.html" id="nav-admin" hidden>Admin</a>
+      </div>
     </div>
   </header>
 
@@ -121,10 +166,25 @@
       <div class="wrap">
         <div class="search-card booking-card">
           <div class="cust-tabs" id="cust-tabs" role="tablist" aria-label="Your account" hidden>
-            <button type="button" class="cust-tab is-active" role="tab" id="tab-book" aria-selected="true" aria-controls="panel-book" data-tab="book">Book</button>
+            <button type="button" class="cust-tab is-active" role="tab" id="tab-home" aria-selected="true" aria-controls="panel-home" data-tab="home">Home</button>
+            <button type="button" class="cust-tab" role="tab" id="tab-book" aria-selected="false" aria-controls="panel-book" data-tab="book" tabindex="-1">Book</button>
             <button type="button" class="cust-tab" role="tab" id="tab-profile" aria-selected="false" aria-controls="panel-profile" data-tab="profile" tabindex="-1">Profile</button>
           </div>
-          <div id="panel-book" role="tabpanel" aria-labelledby="tab-book">
+          <div id="panel-home" class="panel-home" role="tabpanel" aria-labelledby="tab-home" hidden>
+            <h2 id="home-title">Welcome back</h2>
+            <p class="home-lead">Choose what you’d like to do.</p>
+            <div class="home-hub">
+              <button type="button" class="hub-card" id="hub-book">
+                <strong>Book your seat now</strong>
+                <span>Tell us your trip and send the request on WhatsApp.</span>
+              </button>
+              <button type="button" class="hub-card" id="hub-profile">
+                <strong>Your profile</strong>
+                <span>Manage your details, saved passengers, routes and bookings.</span>
+              </button>
+            </div>
+          </div>
+          <div id="panel-book" role="tabpanel" aria-labelledby="tab-book" hidden>
           <h2>Request a booking</h2>
           <p class="search-note">Fill in your trip and tap <strong>Book on WhatsApp</strong>. Your details open in a WhatsApp chat with us — we confirm availability, fare and seat, then send your ticket there.</p>
           <div class="auth-guest-note" id="auth-guest-note">
@@ -456,7 +516,51 @@
     </div>
   </div>
 
+  <script>
+    (function () {
+      var KEY = "sureseatIntro";
+      function markIntroDone() {
+        try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+        document.documentElement.classList.add("intro-done");
+        document.documentElement.classList.remove("intro-playing");
+        var el = document.getElementById("intro-screen");
+        if (el) {
+          el.classList.add("is-done");
+          el.setAttribute("hidden", "");
+        }
+      }
+      window.__sureseatIntroDone = markIntroDone;
+      window.__sureseatIntroSkip = markIntroDone;
+      function bind() {
+        var el = document.getElementById("intro-screen");
+        if (document.documentElement.classList.contains("intro-done") || !el) {
+          markIntroDone();
+          return;
+        }
+        function skip(e) {
+          if (e) e.preventDefault();
+          markIntroDone();
+        }
+        el.addEventListener("click", skip);
+        el.addEventListener("touchstart", skip, { passive: false });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+            if (document.documentElement.classList.contains("intro-playing")) skip(e);
+          }
+        });
+        el.addEventListener("animationend", function (e) {
+          if (e.animationName === "intro-hide") markIntroDone();
+        });
+        setTimeout(function () {
+          if (!document.documentElement.classList.contains("intro-done")) markIntroDone();
+        }, 2000);
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+      else bind();
+    })();
+  </script>
   <script src="app.js"></script>
+
   <script type="module" src="bookings.js"></script>
   <script type="module" src="auth.js"></script>
 </body>
