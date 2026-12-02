@@ -30,8 +30,9 @@
   const paxSelect = $("pax"), passengersEl = $("passengers"), phoneInput = $("phone");
   const chipsEl = $("pref-chips");
   const formError = $("form-error");
-  const confirmNote = $("confirm-note"), msgPreview = $("msg-preview");
-  const waFallback = $("wa-fallback"), copyBtn = $("copy-msg"), copyStatus = $("copy-status");
+  const msgPreview = $("msg-preview");
+  const waFallback = $("wa-fallback");
+  const DONE_KEY = "sureseatBookingDone";
   const menuToggle = document.querySelector(".menu-toggle");
   const nav = $("site-nav");
 
@@ -681,21 +682,171 @@
     ]).catch(function () { return null; });
   }
 
+  function bookingRefFromId(id) {
+    if (!id) return "";
+    return String(id).replace(/[^a-zA-Z0-9]/g, "").slice(-6).toUpperCase();
+  }
+  function appendRef(message, ref) {
+    if (!ref || !message) return message || "";
+    if (/(^|\n)Ref:\s*\S+/.test(message)) return message;
+    return message + "\nRef: " + ref;
+  }
+  function isSignedIn() {
+    return typeof window.__sureseatIsSignedIn === "function" ? window.__sureseatIsSignedIn() : false;
+  }
+  function doneBlock(title, lines) {
+    return '<section class="review-block"><div class="review-head"><h3>' + reviewEsc(title) + "</h3></div>" +
+      lines.filter(Boolean).map(function (line) { return "<p>" + reviewEsc(line) + "</p>"; }).join("") +
+      "</section>";
+  }
+  function persistDone(state) {
+    try { sessionStorage.setItem(DONE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+  function readDone() {
+    try {
+      const raw = sessionStorage.getItem(DONE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function clearDoneStorage() {
+    try { sessionStorage.removeItem(DONE_KEY); } catch (e) { /* ignore */ }
+  }
+  function syncDoneActions() {
+    const home = $("done-home");
+    const another = $("done-another");
+    const signed = isSignedIn();
+    if (home) home.hidden = !signed;
+    if (another) another.textContent = signed ? "Make a new booking" : "Make another booking";
+  }
+  function renderDone(state) {
+    if (!state) return;
+    const refEl = $("done-ref");
+    const code = $("done-ref-code");
+    if (state.ref) {
+      if (code) code.textContent = state.ref;
+      if (refEl) refEl.hidden = false;
+    } else if (refEl) {
+      refEl.hidden = true;
+    }
+    const root = $("done-summary");
+    if (root) {
+      const prefs = (state.prefs && state.prefs.length) ? state.prefs.join(", ") : "No preference";
+      const paxLines = (state.passengers || []).length ? state.passengers : [];
+      const fare = state.fare && String(state.fare).indexOf("Estimated") === 0 ? state.fare : (state.fare ? "Estimated fare: " + state.fare : "");
+      root.innerHTML =
+        doneBlock("Route and date", [
+          (state.from || "—") + " → " + (state.to || "—"),
+          "Boarding: " + (state.boarding || "—"),
+          "Drop: " + (state.drop || "—"),
+          "Date: " + (state.dateLabel || state.date || "—")
+        ]) +
+        doneBlock("Seat and bus preferences", [
+          "Departure: " + (state.time || "Any"),
+          "Bus type: " + (state.busType || "Any"),
+          "Operator: " + (state.operator || "Any"),
+          "Seats: " + (state.pax || 1) + " · Preference: " + prefs,
+          fare
+        ]) +
+        doneBlock("Passengers", paxLines.concat(["Phone: " + (state.phone || "—")]));
+    }
+    if (waFallback) waFallback.href = state.waUrl || "#";
+    if (msgPreview) msgPreview.textContent = state.message || "";
+    window.__lastWaUrl = state.waUrl || "";
+    window.__sureseatBookingRef = state.ref || "";
+    syncDoneActions();
+  }
+  function showBookingDone(state) {
+    const panel = $("panel-book");
+    const done = $("booking-done");
+    if (panel) panel.classList.add("is-done");
+    if (form) form.hidden = true;
+    if (done) {
+      done.hidden = false;
+      renderDone(state);
+      persistDone(state);
+      if (done.scrollIntoView) done.scrollIntoView({ block: "nearest" });
+    }
+    document.body.classList.add("wa-float-away");
+  }
+  function resetBookingForm() {
+    if (form && typeof form.reset === "function") form.reset();
+    if (fromCity) { fromCity.value = ""; fromCity.dataset.city = ""; markInvalid(fromCity, false); }
+    if (toCity) { toCity.value = ""; toCity.dataset.city = ""; markInvalid(toCity, false); }
+    if (fromStop) { fromStop.value = ""; markInvalid(fromStop, false); }
+    if (toStop) { toStop.value = ""; markInvalid(toStop, false); }
+    setStopEnabled(fromStop, "", "boarding");
+    setStopEnabled(toStop, "", "drop");
+    if (timeSpecific) { timeSpecific.hidden = true; timeSpecific.value = ""; }
+    chosenPrefs.clear();
+    if (chipsEl) {
+      chipsEl.querySelectorAll(".chip").forEach(function (b) {
+        b.classList.remove("is-on");
+        b.setAttribute("aria-pressed", "false");
+      });
+    }
+    if (paxSelect) paxSelect.value = "1";
+    renderPassengers();
+    setMinDate();
+    clearErrors();
+    lastFareText = "";
+    updateFare();
+    wizardMax = 1;
+    setWizardStep(1, { silent: true });
+  }
+  function hideBookingDone(reset) {
+    const panel = $("panel-book");
+    const done = $("booking-done");
+    if (panel) panel.classList.remove("is-done");
+    if (done) done.hidden = true;
+    if (form) form.hidden = false;
+    clearDoneStorage();
+    window.__sureseatBookingRef = "";
+    if (reset !== false) resetBookingForm();
+  }
+  function stateFromBooking(data, record, ref, url, message) {
+    return {
+      ref: ref || "",
+      waUrl: url,
+      message: message,
+      from: data.from,
+      boarding: data.boarding,
+      to: data.to,
+      drop: data.drop,
+      date: data.date,
+      dateLabel: formatDate(data.date),
+      time: record.time,
+      busType: record.busType,
+      operator: record.operator,
+      pax: data.pax,
+      prefs: record.prefs || [],
+      passengers: record.passengers || [],
+      phone: data.phone,
+      fare: lastFareText || record.fareEstimate || ""
+    };
+  }
+  function finishSubmit(popup, url, state, data) {
+    submitting = false;
+    if (bookBtn) {
+      bookBtn.disabled = false;
+      bookBtn.innerHTML = bookBtnHtml;
+    }
+    showBookingDone(state);
+    try {
+      if (popup && !popup.closed) popup.location.href = url;
+      else window.open(url, "_blank", "noopener");
+    } catch (err) { /* Open again link remains */ }
+    if (window.SureSeatForm && typeof window.SureSeatForm.onRequestSent === "function") {
+      window.SureSeatForm.onRequestSent(data);
+    }
+  }
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (submitting) return;
     const data = validate();
-    if (!data) { confirmNote.hidden = true; return; }
-    const message = buildMessage(data);
-    const url = waUrl(message);
-    msgPreview.textContent = message;
-    waFallback.href = url;
-    confirmNote.hidden = false;
-    copyStatus.textContent = "";
-    window.__lastWaUrl = url;
-    confirmNote.scrollIntoView({ behavior: "smooth", block: "nearest" });
-
-    // Open the tab inside the tap (popup blockers), save the request, then send it to WhatsApp.
+    if (!data) return;
+    const baseMessage = buildMessage(data);
+    // Open a tab in this click so mobile popup blockers do not swallow WhatsApp.
     let popup = null;
     try {
       popup = window.open("", "_blank");
@@ -706,30 +857,31 @@
     } catch (err) { popup = null; }
 
     submitting = true;
-    bookBtn.disabled = true;
-    bookBtn.textContent = "Saving your request…";
-    const record = collectBooking(data, message);
-    function go() {
-      submitting = false;
-      bookBtn.disabled = false;
-      bookBtn.innerHTML = bookBtnHtml;
-      try {
-        if (popup && !popup.closed) popup.location.href = url;
-        else window.open(url, "_blank", "noopener");
-      } catch (err) { /* the Open WhatsApp button is still on screen */ }
-      if (window.SureSeatForm && typeof window.SureSeatForm.onRequestSent === "function") {
-        window.SureSeatForm.onRequestSent(data);
-      }
+    if (bookBtn) {
+      bookBtn.disabled = true;
+      bookBtn.textContent = "Saving your request…";
     }
-    saveBooking(record).then(go, go);
+    const record = collectBooking(data, baseMessage);
+    saveBooking(record).then(function (id) {
+      const ref = bookingRefFromId(id);
+      const message = appendRef(baseMessage, ref);
+      const url = waUrl(message);
+      window.__lastWaUrl = url;
+      finishSubmit(popup, url, stateFromBooking(data, record, ref, url, message), data);
+    });
   });
 
-  copyBtn.addEventListener("click", function () {
-    const text = msgPreview.textContent;
-    function done(ok) { copyStatus.textContent = ok ? "Copied." : "Couldn’t copy — select the text above."; }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
-    } else { done(false); }
+  if ($("done-another")) {
+    $("done-another").addEventListener("click", function () { hideBookingDone(true); });
+  }
+  if ($("done-home")) {
+    $("done-home").addEventListener("click", function () {
+      if (typeof window.__sureseatShowHome === "function") window.__sureseatShowHome();
+    });
+  }
+  window.addEventListener("pageshow", function () {
+    const state = readDone();
+    if (state) showBookingDone(state);
   });
 
   /* Popular routes section is currently removed; keep this no-op-safe if it returns. */
@@ -870,7 +1022,7 @@
   function hookWaFloat() {
     const bubble = $("wa-float");
     if (!bubble || typeof IntersectionObserver !== "function") return;
-    const targets = ["booking-form", "contact-whatsapp"].map($).filter(Boolean);
+    const targets = ["booking-form", "booking-done", "contact-whatsapp"].map($).filter(Boolean);
     if (!targets.length) return;
     const seen = new Set();
     function sync() {
@@ -897,6 +1049,7 @@
   buildChips();
   setWizardStep(1, { silent: true });
   hookWaFloat();
+  (function () { const s = readDone(); if (s) showBookingDone(s); })();
 
   fetch("data/stops.json", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
@@ -978,7 +1131,9 @@
       if (phone && !clean(phoneInput.value)) phoneInput.value = phone;
     },
     onPassengersRendered: null,
-    onRequestSent: null
+    onRequestSent: null,
+    syncDoneActions: syncDoneActions,
+    startNewBooking: function () { hideBookingDone(true); }
   };
   document.dispatchEvent(new CustomEvent("sureseat-form-ready"));
 })();

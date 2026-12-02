@@ -16,6 +16,16 @@ function esc(s) {
 function setText(el, text) { if (el) el.textContent = text || ""; }
 function show(el, on) { if (el) el.hidden = !on; }
 function formApi() { return window.SureSeatForm || null; }
+function syncFormDone() {
+  if (window.SureSeatForm && typeof window.SureSeatForm.syncDoneActions === "function") {
+    window.SureSeatForm.syncDoneActions();
+  }
+}
+window.__sureseatIsSignedIn = function () { return Boolean(currentUser); };
+window.__sureseatShowHome = function () {
+  if (currentUser) { showTab("home"); scrollToBook(); }
+};
+
 
 let currentUser = null;
 let profile = { displayName: "", phone: "" };
@@ -781,9 +791,16 @@ async function onUser(user) {
     renderQuickPicks();
     showTab("book");
     // After a sign-out, stay on the booking form for the rest of this session (Sign in remains in the nav).
-    if (wasSignedIn) setGuestChosen();
+    if (wasSignedIn) {
+      setGuestChosen();
+      // Don't leave a signed-in confirmation hanging after sign-out.
+      if (window.SureSeatForm && typeof window.SureSeatForm.startNewBooking === "function") {
+        window.SureSeatForm.startNewBooking();
+      }
+    }
     if (guestChosen()) enterSite();
     else showChoice();
+    syncFormDone();
     window.__sureseatGateReady = true;
     return;
   }
@@ -798,6 +815,7 @@ async function onUser(user) {
   enterSite();
   showTab(landingTab());
   if (justSignedIn) { justSignedIn = false; if (landingTab() !== "profile") scrollToBook(); }
+  syncFormDone();
   window.__sureseatGateReady = true;
 }
 
