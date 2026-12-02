@@ -4,7 +4,6 @@
 
   const WHATSAPP_NUMBER = "916282255758"; // +91 62822 55758
   const MAX_PAX = 10;
-  const OTHER = "__other";
   const PREFS = ["Window", "Lower berth", "Upper berth", "Front", "Middle", "Back", "Seats together"];
 
   const ALIASES = {
@@ -17,7 +16,7 @@
     pondicherry: "Puducherry", cannanore: "Kannur", tellicherry: "Thalassery",
     trissur: "Thrissur", palghat: "Palakkad", alleppey: "Alappuzha", quilon: "Kollam",
     bathery: "Sulthan Bathery", "sultan bathery": "Sulthan Bathery", hubli: "Hubballi",
-    shimoga: "Shivamogga", tirunelveli: "Tirunelveli", nellai: "Tirunelveli", udhagamandalam: "Ooty",
+    shimoga: "Shivamogga", nellai: "Tirunelveli", udhagamandalam: "Ooty",
     kasargod: "Kasaragod", payannur: "Payyanur", vatakara: "Vadakara", tirupathi: "Tirupati"
   };
 
@@ -25,13 +24,11 @@
   const form = $("booking-form");
   const fromCity = $("from-city"), toCity = $("to-city");
   const fromStop = $("from-stop"), toStop = $("to-stop");
-  const fromOther = $("from-stop-other"), toOther = $("to-stop-other");
   const dateInput = $("travel-date");
   const timePref = $("time-pref"), timeSpecific = $("time-specific");
   const busType = $("bus-type"), operatorInput = $("operator");
   const paxSelect = $("pax"), passengersEl = $("passengers"), phoneInput = $("phone");
   const chipsEl = $("pref-chips");
-  const layoutWrap = $("layout-wrap"), layoutPicks = $("layout-picks");
   const formError = $("form-error");
   const confirmNote = $("confirm-note"), msgPreview = $("msg-preview");
   const waFallback = $("wa-fallback"), copyBtn = $("copy-msg"), copyStatus = $("copy-status");
@@ -39,9 +36,13 @@
   const nav = $("site-nav");
 
   let STOPS = {};
-  let layoutType = "sleeper";
+  const ALIAS_BY_CITY = {};
+  Object.keys(ALIASES).forEach(function (alias) {
+    const city = ALIASES[alias];
+    if (!ALIAS_BY_CITY[city]) ALIAS_BY_CITY[city] = [];
+    ALIAS_BY_CITY[city].push(alias);
+  });
   const chosenPrefs = new Set();
-  const tappedCells = []; // [{id, label}] in tap order
 
   /* ---------- helpers ---------- */
   function pad(n) { return String(n).padStart(2, "0"); }
@@ -59,6 +60,57 @@
     return h + ":" + pad(p[1]) + " " + (p[0] < 12 ? "AM" : "PM");
   }
   function clean(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
+  function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+  function matchScore(query, text) {
+    const q = query.toLowerCase();
+    const t = String(text).toLowerCase();
+    if (!q) return 0;
+    if (t.indexOf(q) === 0) return 0;
+    if (new RegExp("(^|[^a-z0-9])" + escapeRe(q)).test(t)) return 1;
+    if (t.indexOf(q) !== -1) return 2;
+    return -1;
+  }
+
+  function bestScore(query, label, aliases) {
+    let best = matchScore(query, label);
+    (aliases || []).forEach(function (a) {
+      const s = matchScore(query, a);
+      if (s !== -1 && (best === -1 || s < best)) best = s;
+    });
+    return best;
+  }
+
+  function searchCities(query) {
+    const q = clean(query);
+    if (q.length < 2) return [];
+    const out = [];
+    Object.keys(STOPS).forEach(function (city) {
+      const score = bestScore(q, city, ALIAS_BY_CITY[city] || []);
+      if (score !== -1) out.push({ label: city, value: city, score: score });
+    });
+    out.sort(function (a, b) {
+      return a.score - b.score || a.label.localeCompare(b.label);
+    });
+    return out;
+  }
+
+  function searchStops(city, query) {
+    const list = STOPS[city] || [];
+    const q = clean(query);
+    if (q.length < 2) {
+      return list.map(function (s) { return { label: s, value: s, score: 0 }; });
+    }
+    const out = [];
+    list.forEach(function (s) {
+      const score = matchScore(q, s);
+      if (score !== -1) out.push({ label: s, value: s, score: score });
+    });
+    out.sort(function (a, b) {
+      return a.score - b.score || a.label.localeCompare(b.label);
+    });
+    return out;
+  }
 
   function resolveCity(raw) {
     const v = clean(raw).toLowerCase();
@@ -67,8 +119,17 @@
     let hit = keys.find(function (k) { return k.toLowerCase() === v; });
     if (hit) return hit;
     if (ALIASES[v] && STOPS[ALIASES[v]]) return ALIASES[v];
-    const partial = keys.filter(function (k) { return k.toLowerCase().indexOf(v) === 0; });
-    return partial.length === 1 ? partial[0] : "";
+    const matches = searchCities(raw);
+    if (matches.length === 1) return matches[0].value;
+    const exactish = matches.filter(function (m) { return m.score === 0 && m.value.toLowerCase() === v; });
+    return "";
+  }
+
+  function resolveStop(city, raw) {
+    const v = clean(raw);
+    if (!v || !city || !STOPS[city]) return v;
+    const hit = STOPS[city].find(function (s) { return s.toLowerCase() === v.toLowerCase(); });
+    return hit || v;
   }
 
   function setError(id, msg) {
@@ -84,56 +145,228 @@
   }
   function clearErrors() {
     ["err-from", "err-boarding", "err-to", "err-drop", "err-date", "err-pax", "err-phone"].forEach(function (id) { setError(id, ""); });
-    document.querySelectorAll(".is-invalid").forEach(function (el) { el.classList.remove("is-invalid"); el.setAttribute("aria-invalid", "false"); });
+    document.querySelectorAll(".is-invalid").forEach(function (el) {
+      el.classList.remove("is-invalid");
+      el.setAttribute("aria-invalid", "false");
+    });
     formError.textContent = "";
     formError.classList.remove("is-visible");
   }
 
-  /* ---------- stops ---------- */
-  function fillStops(selectEl, otherEl, city, placeholder) {
-    selectEl.innerHTML = "";
-    otherEl.hidden = true;
-    otherEl.value = "";
-    if (!city || !STOPS[city]) {
-      selectEl.disabled = true;
-      selectEl.appendChild(new Option("Choose city first", ""));
-      return;
+  /* ---------- accessible combobox ---------- */
+  function attachCombo(input, opts) {
+    const list = $(input.getAttribute("aria-controls"));
+    let items = [];
+    let active = -1;
+    let isOpen = false;
+
+    function close() {
+      list.hidden = true;
+      list.innerHTML = "";
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+      isOpen = false;
+      active = -1;
     }
-    selectEl.disabled = false;
-    selectEl.appendChild(new Option(placeholder, ""));
-    STOPS[city].forEach(function (stop) { selectEl.appendChild(new Option(stop, stop)); });
-    selectEl.appendChild(new Option("Other (type it)", OTHER));
+
+    function setActive(i) {
+      active = i;
+      Array.prototype.forEach.call(list.querySelectorAll('[role="option"]'), function (li, idx) {
+        const on = idx === active;
+        li.classList.toggle("is-active", on);
+        li.setAttribute("aria-selected", on ? "true" : "false");
+        if (on) {
+          input.setAttribute("aria-activedescendant", li.id);
+          if (li.scrollIntoView) li.scrollIntoView({ block: "nearest" });
+        }
+      });
+      if (active < 0) input.removeAttribute("aria-activedescendant");
+    }
+
+    function render() {
+      list.innerHTML = "";
+      if (!items.length) {
+        if (opts.emptyMessage && clean(input.value).length >= (opts.minChars || 2) && !input.disabled) {
+          const li = document.createElement("li");
+          li.className = "combo-empty";
+          li.textContent = opts.emptyMessage;
+          list.appendChild(li);
+          list.hidden = false;
+          input.setAttribute("aria-expanded", "true");
+          isOpen = true;
+        } else {
+          close();
+        }
+        return;
+      }
+      items.forEach(function (item, i) {
+        const li = document.createElement("li");
+        li.id = list.id + "-" + i;
+        li.className = "combo-option";
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", "false");
+        li.textContent = item.label;
+        li.addEventListener("mousedown", function (e) {
+          e.preventDefault();
+          pick(i);
+        });
+        list.appendChild(li);
+      });
+      list.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+      isOpen = true;
+      if (active >= items.length) active = items.length - 1;
+      if (active >= 0) setActive(active);
+    }
+
+    function refresh() {
+      if (input.disabled) { close(); return; }
+      items = opts.getItems(input.value) || [];
+      render();
+    }
+
+    function pick(i) {
+      if (i < 0 || i >= items.length) return;
+      const item = items[i];
+      input.value = item.value;
+      close();
+      markInvalid(input, false);
+      if (opts.onSelect) opts.onSelect(item);
+    }
+
+    input.addEventListener("input", function () {
+      if (opts.onInput) opts.onInput();
+      items = opts.getItems(input.value) || [];
+      active = items.length ? 0 : -1;
+      render();
+    });
+
+    input.addEventListener("focus", function () {
+      items = opts.getItems(input.value) || [];
+      active = items.length && clean(input.value).length >= (opts.minChars || 0) ? 0 : -1;
+      // On focus with a pre-filled value, still show the list (stops) but don't force highlight
+      if (opts.openOnFocus) {
+        active = -1;
+        render();
+      } else {
+        render();
+      }
+    });
+
+    input.addEventListener("blur", function () {
+      window.setTimeout(function () {
+        close();
+        if (opts.onBlur) opts.onBlur();
+      }, 120);
+    });
+
+    input.addEventListener("keydown", function (e) {
+      if (input.disabled) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (!isOpen) refresh();
+        if (!items.length) return;
+        setActive(active < items.length - 1 ? active + 1 : 0);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (!isOpen) refresh();
+        if (!items.length) return;
+        setActive(active <= 0 ? items.length - 1 : active - 1);
+      } else if (e.key === "Enter") {
+        if (isOpen && active >= 0 && items[active]) {
+          e.preventDefault();
+          pick(active);
+        }
+      } else if (e.key === "Escape") {
+        if (isOpen) {
+          e.preventDefault();
+          close();
+        }
+      } else if (e.key === "Tab") {
+        if (isOpen && active >= 0 && items[active]) pick(active);
+      }
+    });
+
+    return { close: close, refresh: refresh };
   }
 
-  function onCityChange(input, selectEl, otherEl, errId, placeholder) {
+  /* ---------- city / stop wiring ---------- */
+  function setStopEnabled(stopInput, city, kind) {
+    const on = Boolean(city && STOPS[city]);
+    stopInput.disabled = !on;
+    stopInput.placeholder = on
+      ? (kind === "boarding" ? "Type or pick a boarding point" : "Type or pick a drop point")
+      : "Choose city first";
+    if (!on) stopInput.value = "";
+  }
+
+  function applyCity(input, stopInput, kind, errId) {
     const city = resolveCity(input.value);
     if (city) input.value = city;
-    // Only rebuild the stop list when the city really changed, so a repeated
-    // "change" event (e.g. on blur) never wipes a stop the customer already chose.
-    if (input.dataset.city !== city || !selectEl.options.length) {
-      input.dataset.city = city;
-      fillStops(selectEl, otherEl, city, placeholder);
+    const prev = input.dataset.city || "";
+    if (prev !== (city || "")) {
+      stopInput.value = "";
     }
+    input.dataset.city = city || "";
+    setStopEnabled(stopInput, city, kind);
     markInvalid(input, false);
     setError(errId, "");
     return city;
   }
-  function onStopChange(selectEl, otherEl) {
-    const other = selectEl.value === OTHER;
-    otherEl.hidden = !other;
-    if (other) otherEl.focus();
-  }
 
-  fromCity.addEventListener("change", function () { onCityChange(fromCity, fromStop, fromOther, "err-from", "Choose boarding point"); });
-  toCity.addEventListener("change", function () { onCityChange(toCity, toStop, toOther, "err-to", "Choose drop point"); });
-  fromStop.addEventListener("change", function () { onStopChange(fromStop, fromOther); setError("err-boarding", ""); });
-  toStop.addEventListener("change", function () { onStopChange(toStop, toOther); setError("err-drop", ""); });
+  attachCombo(fromCity, {
+    minChars: 2,
+    emptyMessage: "No matching city. Try another spelling.",
+    getItems: searchCities,
+    onInput: function () { setError("err-from", ""); markInvalid(fromCity, false); },
+    onSelect: function () { applyCity(fromCity, fromStop, "boarding", "err-from"); fromStop.focus(); },
+    onBlur: function () { applyCity(fromCity, fromStop, "boarding", "err-from"); }
+  });
+  attachCombo(toCity, {
+    minChars: 2,
+    emptyMessage: "No matching city. Try another spelling.",
+    getItems: searchCities,
+    onInput: function () { setError("err-to", ""); markInvalid(toCity, false); },
+    onSelect: function () { applyCity(toCity, toStop, "drop", "err-to"); toStop.focus(); },
+    onBlur: function () { applyCity(toCity, toStop, "drop", "err-to"); }
+  });
+  attachCombo(fromStop, {
+    minChars: 2,
+    openOnFocus: true,
+    emptyMessage: "No match — you can still use this as a custom boarding point.",
+    getItems: function (q) { return searchStops(fromCity.dataset.city || resolveCity(fromCity.value), q); },
+    onInput: function () { setError("err-boarding", ""); markInvalid(fromStop, false); },
+    onSelect: function (item) { fromStop.value = item.value; },
+    onBlur: function () {
+      const city = fromCity.dataset.city || resolveCity(fromCity.value);
+      if (fromStop.value) fromStop.value = resolveStop(city, fromStop.value);
+    }
+  });
+  attachCombo(toStop, {
+    minChars: 2,
+    openOnFocus: true,
+    emptyMessage: "No match — you can still use this as a custom drop point.",
+    getItems: function (q) { return searchStops(toCity.dataset.city || resolveCity(toCity.value), q); },
+    onInput: function () { setError("err-drop", ""); markInvalid(toStop, false); },
+    onSelect: function (item) { toStop.value = item.value; },
+    onBlur: function () {
+      const city = toCity.dataset.city || resolveCity(toCity.value);
+      if (toStop.value) toStop.value = resolveStop(city, toStop.value);
+    }
+  });
 
   $("swap-cities").addEventListener("click", function () {
-    const a = resolveCity(fromCity.value), b = resolveCity(toCity.value);
-    fromCity.value = b || ""; toCity.value = a || "";
-    onCityChange(fromCity, fromStop, fromOther, "err-from", "Choose boarding point");
-    onCityChange(toCity, toStop, toOther, "err-to", "Choose drop point");
+    const from = resolveCity(fromCity.value) || fromCity.value;
+    const to = resolveCity(toCity.value) || toCity.value;
+    const fromPt = fromStop.value;
+    const toPt = toStop.value;
+    fromCity.value = to;
+    toCity.value = from;
+    applyCity(fromCity, fromStop, "boarding", "err-from");
+    applyCity(toCity, toStop, "drop", "err-to");
+    // Restore swapped points after applyCity would have cleared them
+    if (fromCity.dataset.city) fromStop.value = toPt;
+    if (toCity.dataset.city) toStop.value = fromPt;
   });
 
   /* ---------- time ---------- */
@@ -174,7 +407,6 @@
       row.querySelector(".p-age").value = prev.age;
       row.querySelector(".p-gender").value = prev.gender;
     }
-    trimTapped();
   }
   paxSelect.addEventListener("change", function () { setError("err-pax", ""); renderPassengers(); });
 
@@ -196,123 +428,6 @@
     });
   }
 
-  /* ---------- sample layout (preference only) ---------- */
-  function positionOf(row, rows) {
-    const third = rows / 3;
-    return row < third ? "front" : row < third * 2 ? "middle" : "back";
-  }
-  
-  function buildDeck(deck, rows) {
-    // Sleeper 2+1: left = window + aisle berth, right = single berth (window side)
-    const wrap = document.createElement("div");
-    wrap.className = "deck";
-    const title = document.createElement("div");
-    title.className = "deck-title";
-    title.textContent = deck + " deck";
-    wrap.appendChild(title);
-    const grid = document.createElement("div");
-    grid.className = "deck-grid sleeper";
-    const frontBar = document.createElement("div");
-    frontBar.className = "deck-front";
-    frontBar.textContent = "Front";
-    wrap.appendChild(frontBar);
-    for (let r = 0; r < rows; r++) {
-      [["Window", "L-window"], ["Aisle", "L-aisle"], ["gap", ""], ["Single side", "R-single"]].forEach(function (c) {
-        if (c[0] === "gap") { const g = document.createElement("span"); g.className = "aisle-gap"; grid.appendChild(g); return; }
-        grid.appendChild(cell(deck, c[0], c[1], r, rows, "berth"));
-      });
-    }
-    wrap.appendChild(grid);
-    return wrap;
-  }
-  function cell(deck, side, key, r, rows, kind) {
-    const pos = positionOf(r, rows);
-    const SIDE = { "L-window": "left window", "L-aisle": "left aisle", "R-single": "right single berth", "R-aisle": "right aisle", "R-window": "right window" };
-    const label = (deck ? deck + " " : "") + SIDE[key] + " (" + pos + ")";
-    const id = (deck || "seat") + "|" + key + "|" + r;
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "cell " + kind + (side === "Window" || key.indexOf("window") > -1 ? " is-window" : "");
-    b.dataset.id = id;
-    b.dataset.label = label.charAt(0).toUpperCase() + label.slice(1);
-    b.setAttribute("aria-pressed", "false");
-    b.setAttribute("aria-label", b.dataset.label);
-    b.title = b.dataset.label;
-    return b;
-  }
-  function buildSeater() {
-    const rows = 9;
-    const wrap = document.createElement("div");
-    wrap.className = "deck seater-deck";
-    const front = document.createElement("div");
-    front.className = "deck-front";
-    front.textContent = "Front";
-    wrap.appendChild(front);
-    const grid = document.createElement("div");
-    grid.className = "deck-grid seater";
-    for (let r = 0; r < rows; r++) {
-      [["Window", "L-window"], ["Aisle", "L-aisle"], ["gap", ""], ["Aisle", "R-aisle"], ["Window", "R-window"]].forEach(function (c) {
-        if (c[0] === "gap") { const g = document.createElement("span"); g.className = "aisle-gap"; grid.appendChild(g); return; }
-        grid.appendChild(cell("", c[0], c[1], r, rows, "seat"));
-      });
-    }
-    wrap.appendChild(grid);
-    return wrap;
-  }
-  function renderLayout() {
-    layoutWrap.innerHTML = "";
-    tappedCells.length = 0;
-    if (layoutType === "sleeper") {
-      layoutWrap.appendChild(buildDeck("Lower", 6));
-      layoutWrap.appendChild(buildDeck("Upper", 6));
-    } else {
-      layoutWrap.appendChild(buildSeater());
-    }
-    updatePicksText();
-  }
-  function trimTapped() {
-    const max = Number(paxSelect.value) || 1;
-    while (tappedCells.length > max) {
-      const old = tappedCells.shift();
-      const el = layoutWrap.querySelector('[data-id="' + old.id + '"]');
-      if (el) { el.classList.remove("is-selected"); el.setAttribute("aria-pressed", "false"); }
-    }
-    updatePicksText();
-  }
-  function updatePicksText() {
-    layoutPicks.textContent = tappedCells.length
-      ? "Your tapped preference: " + tappedCells.map(function (c) { return c.label; }).join(" · ")
-      : "Nothing tapped — that’s fine, quick options above are enough.";
-  }
-  layoutWrap.addEventListener("click", function (e) {
-    const b = e.target.closest(".cell");
-    if (!b) return;
-    const id = b.dataset.id;
-    const idx = tappedCells.findIndex(function (c) { return c.id === id; });
-    if (idx > -1) {
-      tappedCells.splice(idx, 1);
-      b.classList.remove("is-selected");
-      b.setAttribute("aria-pressed", "false");
-    } else {
-      tappedCells.push({ id: id, label: b.dataset.label });
-      b.classList.add("is-selected");
-      b.setAttribute("aria-pressed", "true");
-      trimTapped();
-    }
-    updatePicksText();
-  });
-  document.querySelectorAll(".layout-btn").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      layoutType = btn.dataset.layout;
-      document.querySelectorAll(".layout-btn").forEach(function (x) {
-        const on = x === btn;
-        x.classList.toggle("is-active", on);
-        x.setAttribute("aria-selected", on ? "true" : "false");
-      });
-      renderLayout();
-    });
-  });
-
   /* ---------- validation + message ---------- */
   function normalisePhone(raw) {
     let d = String(raw || "").replace(/[^\d]/g, "");
@@ -320,10 +435,6 @@
     else if (d.length === 11 && d.charAt(0) === "0") d = d.slice(1);
     if (!/^[6-9]\d{9}$/.test(d)) return null;
     return "+91 " + d.slice(0, 5) + " " + d.slice(5);
-  }
-
-  function stopValue(selectEl, otherEl) {
-    return selectEl.value === OTHER ? clean(otherEl.value) : selectEl.value;
   }
 
   function validate() {
@@ -345,16 +456,22 @@
       bad(toCity, "err-to", "From and To can’t be the same city.");
     }
 
-    let boarding = "", drop = "";
+    if (from) fromCity.value = from;
+    if (to) toCity.value = to;
+    fromCity.dataset.city = from || "";
+    toCity.dataset.city = to || "";
+    setStopEnabled(fromStop, from, "boarding");
+    setStopEnabled(toStop, to, "drop");
+
+    const boarding = from ? resolveStop(from, fromStop.value) : "";
+    const drop = to ? resolveStop(to, toStop.value) : "";
     if (from) {
-      boarding = stopValue(fromStop, fromOther);
-      if (!fromStop.value) bad(fromStop, "err-boarding", "Choose a boarding point.");
-      else if (!boarding) bad(fromOther, "err-boarding", "Type your boarding point.");
+      if (!boarding) bad(fromStop, "err-boarding", "Choose or type a boarding point.");
+      else fromStop.value = boarding;
     }
     if (to) {
-      drop = stopValue(toStop, toOther);
-      if (!toStop.value) bad(toStop, "err-drop", "Choose a drop point.");
-      else if (!drop) bad(toOther, "err-drop", "Type your drop point.");
+      if (!drop) bad(toStop, "err-drop", "Choose or type a drop point.");
+      else toStop.value = drop;
     }
 
     if (!dateInput.value) bad(dateInput, "err-date", "Choose your travel date.");
@@ -394,11 +511,7 @@
   function buildMessage(d) {
     const time = timePref.value === "__specific" ? "Around " + format12h(timeSpecific.value) : timePref.value;
     const prefs = PREFS.filter(function (p) { return chosenPrefs.has(p); });
-    const tapped = tappedCells.map(function (c) { return c.label; });
-    const prefParts = [];
-    if (prefs.length) prefParts.push(prefs.join(", "));
-    if (tapped.length) prefParts.push("Layout tap: " + tapped.join(" / "));
-    const pref = prefParts.length ? prefParts.join(" | ") : "No preference";
+    const pref = prefs.length ? prefs.join(", ") : "No preference";
     const operator = clean(operatorInput.value) || "Any";
     const paxLines = d.passengers.map(function (p, i) {
       const extra = [p.age, p.gender].filter(Boolean).join(", ");
@@ -434,7 +547,7 @@
     waFallback.href = url;
     confirmNote.hidden = false;
     copyStatus.textContent = "";
-    window.__lastWaUrl = url; // handy for debugging/testing
+    window.__lastWaUrl = url;
     window.open(url, "_blank", "noopener");
     confirmNote.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
@@ -452,8 +565,8 @@
     card.addEventListener("click", function () {
       fromCity.value = card.dataset.from;
       toCity.value = card.dataset.to;
-      onCityChange(fromCity, fromStop, fromOther, "err-from", "Choose boarding point");
-      onCityChange(toCity, toStop, toOther, "err-to", "Choose drop point");
+      applyCity(fromCity, fromStop, "boarding", "err-from");
+      applyCity(toCity, toStop, "drop", "err-to");
     });
   });
 
@@ -471,21 +584,14 @@
   nav.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", closeMenu); });
 
   /* ---------- init ---------- */
-  function init(stops) {
-    STOPS = stops;
-    const list = $("city-list");
-    Object.keys(STOPS).forEach(function (c) { const o = document.createElement("option"); o.value = c; list.appendChild(o); });
-  }
-
   setMinDate();
   buildPaxOptions();
   renderPassengers();
   buildChips();
-  renderLayout();
 
   fetch("data/stops.json", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-    .then(init)
+    .then(function (stops) { STOPS = stops; })
     .catch(function () {
       formError.textContent = "Couldn’t load the list of stops. Please refresh, or message us on WhatsApp +91 62822 55758.";
       formError.classList.add("is-visible");

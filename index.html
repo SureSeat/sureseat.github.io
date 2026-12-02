@@ -101,13 +101,19 @@
                 <div class="route-col">
                   <div class="field">
                     <label for="from-city">From</label>
-                    <input id="from-city" name="from" list="city-list" autocomplete="off" placeholder="Type to search city" required aria-describedby="err-from">
+                    <div class="combo">
+                      <input id="from-city" name="from" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type to search city" required aria-describedby="from-city-hint err-from" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="from-city-list">
+                      <ul class="combo-list" id="from-city-list" role="listbox" hidden></ul>
+                    </div>
+                    <span class="sr-only" id="from-city-hint">Suggestions appear after two letters. Use the arrow keys and Enter to choose a city.</span>
                     <span class="field-error" id="err-from" role="alert"></span>
                   </div>
                   <div class="field">
                     <label for="from-stop">Boarding point</label>
-                    <select id="from-stop" name="boarding" required disabled aria-describedby="err-boarding"><option value="">Choose city first</option></select>
-                    <input class="other-input" id="from-stop-other" type="text" placeholder="Type your boarding point" maxlength="80" hidden aria-label="Boarding point (typed)">
+                    <div class="combo">
+                      <input id="from-stop" name="boarding" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Choose city first" required disabled maxlength="80" aria-describedby="err-boarding" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="from-stop-list">
+                      <ul class="combo-list" id="from-stop-list" role="listbox" hidden></ul>
+                    </div>
                     <span class="field-error" id="err-boarding" role="alert"></span>
                   </div>
                 </div>
@@ -117,19 +123,24 @@
                 <div class="route-col">
                   <div class="field">
                     <label for="to-city">To</label>
-                    <input id="to-city" name="to" list="city-list" autocomplete="off" placeholder="Type to search city" required aria-describedby="err-to">
+                    <div class="combo">
+                      <input id="to-city" name="to" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type to search city" required aria-describedby="to-city-hint err-to" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="to-city-list">
+                      <ul class="combo-list" id="to-city-list" role="listbox" hidden></ul>
+                    </div>
+                    <span class="sr-only" id="to-city-hint">Suggestions appear after two letters. Use the arrow keys and Enter to choose a city.</span>
                     <span class="field-error" id="err-to" role="alert"></span>
                   </div>
                   <div class="field">
                     <label for="to-stop">Drop point</label>
-                    <select id="to-stop" name="drop" required disabled aria-describedby="err-drop"><option value="">Choose city first</option></select>
-                    <input class="other-input" id="to-stop-other" type="text" placeholder="Type your drop point" maxlength="80" hidden aria-label="Drop point (typed)">
+                    <div class="combo">
+                      <input id="to-stop" name="drop" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Choose city first" required disabled maxlength="80" aria-describedby="err-drop" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="to-stop-list">
+                      <ul class="combo-list" id="to-stop-list" role="listbox" hidden></ul>
+                    </div>
                     <span class="field-error" id="err-drop" role="alert"></span>
                   </div>
                 </div>
               </div>
-              <datalist id="city-list"></datalist>
-              <p class="hint">Boarding and drop points are common stops. Operators sometimes change the exact pick-up spot — we confirm it for your bus. Not listed? Choose “Other (type it)”.</p>
+              <p class="hint">Boarding and drop points are common stops. Operators sometimes change the exact pick-up spot — we confirm it for your bus. Not listed? Type your own point.</p>
             </fieldset>
 
             <fieldset class="form-block">
@@ -182,18 +193,6 @@
 
               <p class="pref-title" id="pref-label">Seat preference <span class="pref-flag">Preference only - final seat confirmed by us</span></p>
               <div class="chips" id="pref-chips" role="group" aria-labelledby="pref-label"></div>
-
-              <div class="seat-sample" aria-label="Sample bus layout – tap to show where you would like to sit">
-                <div class="seat-sample-head">
-                  <div class="layout-toggle" role="tablist" aria-label="Sample layout">
-                    <button type="button" class="layout-btn is-active" data-layout="sleeper" role="tab" aria-selected="true">Sleeper</button>
-                    <button type="button" class="layout-btn" data-layout="seater" role="tab" aria-selected="false">Seater</button>
-                  </div>
-                  <p class="hint">Sample layout — tap where you’d like to sit. This is <strong>not</strong> a live seat map.</p>
-                </div>
-                <div class="layout-wrap" id="layout-wrap"></div>
-                <p class="layout-picks" id="layout-picks" aria-live="polite"></p>
-              </div>
             </fieldset>
 
             <fieldset class="form-block">
