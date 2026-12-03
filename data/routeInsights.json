@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "routes": [
+    {
+      "id": "bengaluru__kannur",
+      "from": "Bengaluru",
+      "to": "Kannur",
+      "nightDepart": {
+        "start": "21:30",
+        "end": "00:30"
+      },
+      "nightArrive": {
+        "start": "04:10",
+        "end": "08:30"
+      },
+      "dayDepart": {
+        "start": "08:15",
+        "end": "09:00"
+      },
+      "dayArrive": {
+        "start": "17:15",
+        "end": "17:30"
+      },
+      "durationRange": {
+        "min": 5.83,
+        "max": 9.92,
+        "typicalMin": 6.5,
+        "typicalMax": 7.5
+      },
+      "fareRanges": [
+        {
+          "type": "AC Sleeper / AC Seater-Sleeper",
+          "min": 845,
+          "max": 2050,
+          "typicalMin": 1000,
+          "typicalMax": 1450
+        },
+        {
+          "type": "Non-AC Seater/Sleeper",
+          "min": 699,
+          "max": 1345,
+          "typicalMin": 850,
+          "typicalMax": 1000
+        },
+        {
+          "type": "AC Semi Sleeper / Multiaxle",
+          "min": 849,
+          "max": 1173
+        },
+        {
+          "type": "Non-AC Semi Sleeper 2+2",
+          "min": 750,
+          "max": 950
+        }
+      ],
+      "overallFare": {
+        "min": 699,
+        "max": 2050,
+        "typicalMin": 850,
+        "typicalMax": 1450
+      },
+      "operatorsApprox": 25,
+      "busesApprox": 40,
+      "sampledOn": "2026-12-04"
+    }
+  ]
+}
