@@ -5,7 +5,7 @@
   background: var(--cream-100); color: var(--ink) !important; border: 1px solid var(--line);
   font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: middle;
 }
-.admin-user { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.admin-user { display: flex; align-items: center; gap: 6px; min-width: 0; margin-left: auto; }
 .admin-user .nav-signout { white-space: nowrap; flex-shrink: 0; }
 @media (max-width: 760px) {
   .admin-user #admin-email { max-width: 30vw; }

@@ -103,7 +103,7 @@ a:hover { color: var(--orange-600); }
   outline: 3px solid #fff;
 }
 
-/* ---------- First-load intro (CSS animation, <1.8s) ---------- */
+/* ---------- First-load intro (Concept G, ~3s then fade) ---------- */
 html.intro-playing,
 html.intro-playing body { overflow: hidden; }
 html.intro-done #intro-screen,
@@ -121,77 +121,89 @@ html:not(.intro-playing):not(.intro-done) #intro-screen {
   justify-content: center;
   background: #fff;
   cursor: pointer;
-  animation: intro-hide 0.35s ease 1.4s forwards;
+  animation: intro-hide 0.35s ease 3s forwards;
 }
 .intro-stage {
   position: relative;
-  width: min(92vw, 440px);
+  width: min(880px, 92vw);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+  gap: 28px;
+  padding: 24px 0;
 }
-.intro-motion {
-  position: relative;
+.intro-travel {
   width: 100%;
-  height: 110px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: intro-bus 0.85s cubic-bezier(0.16, 0.84, 0.32, 1) both;
+  will-change: transform;
+  animation: intro-zoom 3s cubic-bezier(0.12, 0.7, 0.22, 1) both;
 }
-.intro-bus {
-  width: min(72vw, 240px);
+.intro-travel svg {
+  width: 100%;
   height: auto;
   display: block;
-  position: relative;
-  z-index: 1;
+  overflow: visible;
 }
-.intro-streak {
-  position: absolute;
-  right: 58%;
-  height: 3px;
-  border-radius: 999px;
-  background: #FF6A1A;
-  opacity: 0;
-  animation: intro-streak 0.7s ease-out both;
+#intro-bus-body {
+  transform-box: fill-box;
+  transform-origin: 72% 86%;
+  animation: intro-brake 3s cubic-bezier(0.28, 0.15, 0.2, 1) both;
 }
-.intro-streak-1 { top: 36%; width: 72px; animation-delay: 0s; }
-.intro-streak-2 { top: 50%; width: 108px; animation-delay: 0.04s; opacity: 0.7; }
-.intro-streak-3 { top: 64%; width: 56px; animation-delay: 0.08s; }
-
-@keyframes intro-bus {
-  0% { transform: translateX(-75vw) scale(0.6); filter: blur(7px); }
-  62% { transform: translateX(14px) scale(1.05); filter: blur(1.5px); }
-  82% { transform: translateX(-5px) scale(1); filter: blur(0); }
-  100% { transform: translateX(0) scale(1); filter: blur(0); }
+#intro-seat-a {
+  transform-box: fill-box;
+  transform-origin: 70% 85%;
+  animation: intro-lurch 3s cubic-bezier(0.22, 0.65, 0.28, 1) both;
 }
-@keyframes intro-streak {
-  0% { opacity: 0.85; transform: translateX(-36vw) scaleX(1.35); }
-  55% { opacity: 0.45; }
-  100% { opacity: 0; transform: translateX(12px) scaleX(0.25); }
+#intro-seatbelt {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: intro-belt 3s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
-.intro-wordmark {
-  margin: 18px 0 0;
-  font-weight: 600;
-  font-size: clamp(1.8rem, 6vw, 2.4rem);
-  letter-spacing: -0.04em;
-  line-height: 1.1;
-  color: var(--ink);
-  animation: intro-copy 0.4s ease-out 0.72s both;
-}
-.intro-wordmark span { color: var(--orange-500); }
 .intro-tagline {
-  margin: 8px 0 0;
-  font-size: 1.05rem;
-  font-weight: 400;
-  color: var(--muted);
-  letter-spacing: -0.01em;
-  animation: intro-copy 0.4s ease-out 0.98s both;
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--ink);
+  animation: intro-tag 3s ease both;
 }
-@keyframes intro-copy {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+.intro-tagline span { color: var(--orange-500); }
+
+@keyframes intro-zoom {
+  0%   { transform: translateX(-120%) scale(0.86); }
+  16%  { transform: translateX(-18%) scale(0.97); }
+  22%  { transform: translateX(-2%) scale(1.01); }
+  30%  { transform: translateX(1.8%) scale(1.02); }
+  42%  { transform: translateX(0) scale(1); }
+  100% { transform: translateX(0) scale(1); }
+}
+@keyframes intro-brake {
+  0%, 18% { transform: rotate(0deg) scale(1, 1); }
+  28%     { transform: rotate(3.6deg) scale(1.05, 0.935); }
+  36%     { transform: rotate(1.1deg) scale(1.012, 0.985); }
+  45%     { transform: rotate(-0.55deg) scale(0.996, 1.01); }
+  54%, 100% { transform: rotate(0deg) scale(1, 1); }
+}
+@keyframes intro-lurch {
+  0%, 24%  { transform: translate(0, 0) rotate(0deg); }
+  40%      { transform: translate(18px, 3px) rotate(12deg); }
+  54%      { transform: translate(16px, 2.5px) rotate(10deg); }
+  62%      { transform: translate(15px, 2px) rotate(9deg); }
+  74%      { transform: translate(-3px, 0.5px) rotate(-2.4deg); }
+  82%      { transform: translate(1.6px, 0) rotate(1.1deg); }
+  90%, 100%{ transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes intro-belt {
+  0%, 42% { opacity: 0; stroke-dashoffset: 1; }
+  44%     { opacity: 1; stroke-dashoffset: 1; }
+  62%     { opacity: 1; stroke-dashoffset: 0; }
+  78%     { opacity: 1; stroke-dashoffset: 0; }
+  92%, 100% { opacity: 0; stroke-dashoffset: 0; }
+}
+@keyframes intro-tag {
+  0%, 70% { opacity: 0; transform: translateY(10px); }
+  90%, 100% { opacity: 1; transform: translateY(0); }
 }
 @keyframes intro-hide {
   0% { opacity: 1; visibility: visible; }
@@ -231,28 +243,24 @@ html:not(.intro-playing):not(.intro-done) #intro-screen {
 .logo {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   text-decoration: none;
   color: var(--ink);
   flex-shrink: 0;
+  min-width: 0;
 }
 
 .logo:hover { color: var(--ink); }
 
-.logo-mark {
-  width: 36px;
-  height: 36px;
+.logo-full,
+.logo-compact {
+  display: block;
+  height: 40px;
+  width: auto;
   flex-shrink: 0;
 }
-
-.logo-word {
-  font-weight: 600;
-  font-size: 1.15rem;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-
-.logo-word span { color: var(--orange-500); }
+.logo-full { width: 192px; }
+.logo-compact { display: none; width: 200px; }
 
 .nav {
   display: flex;
@@ -1742,6 +1750,9 @@ body:not(.wa-float-away):not(.auth-pending):not(.is-choosing) .panel-profile {
   :root { --header-h: 64px; }
   .wrap { width: min(100% - 28px, var(--max)); }
   .menu-toggle { display: inline-flex; }
+  .header-inner { gap: 8px; }
+  .logo-full { display: none; }
+  .logo-compact { display: block; height: 40px; width: auto; max-width: min(200px, calc(100vw - 150px)); }
   .header-corner { margin-left: auto; }
   .nav-admin { margin-left: 0; }
   .nav { margin-left: 0; }

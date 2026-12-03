@@ -1,9 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="SureSeat">
-  <rect width="32" height="32" rx="8" fill="#0B1F3A"/>
-  <rect x="6" y="10" width="20" height="13" rx="3.5" fill="#FF6A1A"/>
-  <rect x="8.2" y="12.2" width="6.2" height="5.2" rx="1.2" fill="#0B1F3A"/>
-  <rect x="17.6" y="12.2" width="6.2" height="5.2" rx="1.2" fill="#0B1F3A"/>
-  <circle cx="11" cy="24.2" r="2.15" fill="#F6F1EA"/>
-  <circle cx="21" cy="24.2" r="2.15" fill="#F6F1EA"/>
-  <path d="M11.2 8.2h9.6c.7 0 1.2.5 1.2 1.1v1.1H10V9.3c0-.6.5-1.1 1.2-1.1z" fill="#FF853F"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="SureSeat icon — seat-shaped a" fill="none">
+  <g transform="translate(0 0) scale(1.0)"><rect width="32" height="32" rx="8" fill="#FF6A1A"/><path fill="#F6F1EA" fill-rule="evenodd" d="M12 4 L25 4 C27.2 4 28 5 28 7.2 L28 25 C28 27 27 28 25 28 L7 28 C5 28 4 27 4 25 L4 20.5 C4 18.6 5.2 18 7 18 L16 18 L16 12 L13 12 C12 12 12 11.2 12 10 L12 7 C12 5 12.6 4 14 4 Z M8 20.2 C6.6 20.2 6 21 6 22.2 L6 23.8 C6 25 6.6 25.8 8 25.8 L14 25.8 C15.4 25.8 16 25 16 23.8 L16 22.2 C16 21 15.4 20.2 14 20.2 Z"/></g>
 </svg>

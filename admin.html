@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#111111">
   <title>SureSeat — Admin</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -16,17 +17,10 @@
 <body class="admin-body">
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="logo" href="./" aria-label="SureSeat home">
-        <svg class="logo-mark" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
-          <rect width="36" height="36" rx="9" fill="#FF6A1A"/>
-          <rect x="6.5" y="11.5" width="23" height="14.5" rx="4" fill="#0B1F3A"/>
-          <rect x="9" y="14" width="7" height="5.8" rx="1.4" fill="#F6F1EA"/>
-          <rect x="20" y="14" width="7" height="5.8" rx="1.4" fill="#F6F1EA"/>
-          <circle cx="12.2" cy="27.4" r="2.3" fill="#0B1F3A"/>
-          <circle cx="23.8" cy="27.4" r="2.3" fill="#0B1F3A"/>
-          <path d="M12 9h12c.8 0 1.4.6 1.4 1.3V11.5H10.6V10.3C10.6 9.6 11.2 9 12 9z" fill="#0B1F3A"/>
-        </svg>
-        <span class="logo-word">Sure<span>Seat</span> <span class="admin-tag">Admin</span></span>
+      <a class="logo" href="./" aria-label="SureSeat">
+        <img class="logo-full" src="logo.svg" width="192" height="40" alt="">
+        <img class="logo-compact" src="logo-compact.svg" width="200" height="40" alt="">
+        <span class="admin-tag">Admin</span>
       </a>
       <div class="admin-user" id="admin-user" hidden>
         <span id="admin-email" class="auth-user-name"></span>
