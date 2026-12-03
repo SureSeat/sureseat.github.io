@@ -58,6 +58,9 @@
     btn.addEventListener("click", function () {
       try { sessionStorage.setItem(DISMISS_KEY, "0"); } catch (e) {}
       bar.remove();
+      if (window.SureSeatAnalytics && typeof window.SureSeatAnalytics.track === "function") {
+        window.SureSeatAnalytics.track("festive_banner_close");
+      }
     });
     bar.appendChild(p);
     bar.appendChild(btn);

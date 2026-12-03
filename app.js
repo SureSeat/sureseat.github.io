@@ -22,6 +22,22 @@
 
   const $ = function (id) { return document.getElementById(id); };
   const form = $("booking-form");
+  function trackEvent(name, params) {
+    if (window.SureSeatAnalytics && typeof window.SureSeatAnalytics.track === "function") {
+      window.SureSeatAnalytics.track(name, params);
+    }
+  }
+  let lastRouteTracked = "";
+  function maybeTrackRoute() {
+    if (!fromCity || !toCity) return;
+    const from = resolveCity(fromCity.value) || fromCity.dataset.city;
+    const to = resolveCity(toCity.value) || toCity.dataset.city;
+    if (!from || !to || from === to) return;
+    const key = String(from) + "__" + String(to);
+    if (key === lastRouteTracked) return;
+    lastRouteTracked = key;
+    trackEvent("route_selected", { from: from, to: to });
+  }
   const fromCity = $("from-city"), toCity = $("to-city");
   const fromStop = $("from-stop"), toStop = $("to-stop");
   const dateInput = $("travel-date");
@@ -606,6 +622,7 @@
     return (id && INSIGHTS[id]) || null;
   }
   function updateInsight() {
+    maybeTrackRoute();
     const box = insightBox;
     if (!box) return;
     const d = currentInsight();
@@ -958,6 +975,7 @@
       bookBtn.innerHTML = bookBtnHtml;
     }
     showBookingDone(state);
+    trackEvent("booking_submitted", { from: (state && state.from) || "", to: (state && state.to) || "" });
     try {
       if (popup && !popup.closed) popup.location.href = url;
       else window.open(url, "_blank", "noopener");
@@ -1145,6 +1163,18 @@
   }
 
 
+
+  document.addEventListener("click", function (e) {
+    const a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (!a) return;
+    const href = a.getAttribute("href") || "";
+    if (href.indexOf("wa.me/") === -1 && href.indexOf("whatsapp.com/") === -1) return;
+    let source = "link";
+    if (a.id === "wa-float") source = "float";
+    else if (a.id === "contact-whatsapp") source = "contact";
+    else if (a.id === "wa-fallback") source = "open_again";
+    trackEvent("whatsapp_click", { source: source });
+  });
 
   function hookWaFloat() {
     const bubble = $("wa-float");

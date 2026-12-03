@@ -29,6 +29,13 @@
       }
     })();
   </script>
+  <script>
+    window.SureSeatAnalytics = window.SureSeatAnalytics || {
+      track: function (name, params) {
+        (window.__sureseatAnalyticsQueue = window.__sureseatAnalyticsQueue || []).push({ name: name, params: params || {} });
+      }
+    };
+  </script>
   <script src="festive.js"></script>
 </head>
 <body class="auth-pending">
@@ -590,5 +597,6 @@
 
   <script type="module" src="bookings.js"></script>
   <script type="module" src="auth.js"></script>
+  <script type="module" src="analytics.js"></script>
 </body>
 </html>

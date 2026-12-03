@@ -1,4 +1,4 @@
-/* SureSeat — shared Firebase setup (Spark plan: Auth + Firestore only).
+/* SureSeat — shared Firebase setup (Spark plan: Auth + Firestore; Analytics only if measurementId is set).
    Imported by auth.js (customers), bookings.js (booking log) and admin.js (staff). */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
@@ -23,7 +23,9 @@ export const firebaseConfig = {
   projectId: "sureseat-app",
   storageBucket: "sureseat-app.firebasestorage.app",
   messagingSenderId: "632149416834",
-  appId: "1:632149416834:web:3b65de149256f61aeb8d9b"
+  appId: "1:632149416834:web:3b65de149256f61aeb8d9b",
+  // Linked Google Analytics (GA4). The SDK loads only in production, not on emulators.
+  measurementId: "G-HTQG6EWM8V"
 };
 
 // The first admin. Rules hard-code the same address; this is only used to decide what the UI shows.

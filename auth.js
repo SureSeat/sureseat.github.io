@@ -159,6 +159,11 @@ const GUEST_KEY = "sureseatGuest";
 function guestChosen() {
   try { return sessionStorage.getItem(GUEST_KEY) === "1"; } catch (e) { return false; }
 }
+function trackEvent(name, params) {
+  if (window.SureSeatAnalytics && typeof window.SureSeatAnalytics.track === "function") {
+    window.SureSeatAnalytics.track(name, params);
+  }
+}
 function setGuestChosen() {
   try { sessionStorage.setItem(GUEST_KEY, "1"); } catch (e) { /* private mode */ }
 }
@@ -291,6 +296,7 @@ function renderAuthSlot() {
 
 /* ---------- tabs ---------- */
 function showTab(name) {
+  const bookWas = $("panel-book") && !$("panel-book").hidden;
   if (!currentUser) {
     tab = "book";
     show($("cust-tabs"), false);
@@ -298,6 +304,7 @@ function showTab(name) {
     show($("panel-book"), true);
     show($("panel-profile"), false);
     syncAdminLink();
+    if (!bookWas) trackEvent("booking_form_open");
     return;
   }
   tab = (name === "book" || name === "profile" || name === "home") ? name : "home";
@@ -317,6 +324,8 @@ function showTab(name) {
     if (bookings === null) loadBookings();
   }
   syncAdminLink();
+  const bookNow = $("panel-book") && !$("panel-book").hidden;
+  if (bookNow && !bookWas) trackEvent("booking_form_open");
 }
 function renderHome() {
   const title = $("home-title");
