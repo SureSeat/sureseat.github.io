@@ -58,6 +58,7 @@
       </div>
       <div class="cust-tabs admin-tabs" role="tablist" aria-label="Admin sections">
         <button type="button" class="cust-tab is-active" role="tab" id="atab-bookings" aria-selected="true" aria-controls="panel-bookings" data-atab="bookings">Bookings</button>
+        <button type="button" class="cust-tab" role="tab" id="atab-insights" aria-selected="false" aria-controls="panel-insights" data-atab="insights" tabindex="-1">Route insights</button>
         <button type="button" class="cust-tab" role="tab" id="atab-staff" aria-selected="false" aria-controls="panel-staff" data-atab="staff" tabindex="-1">Staff admins</button>
       </div>
 
@@ -99,6 +100,70 @@
             </thead>
             <tbody id="bk-body"></tbody>
           </table>
+        </div>
+      </div>
+
+
+      <div id="panel-insights" role="tabpanel" aria-labelledby="atab-insights" hidden>
+        <div class="admin-card">
+          <h2>Route insights</h2>
+          <p class="auth-lead">Indicative timings and fares shown to customers after they pick a route. Values are a summary only — not a live inventory.</p>
+          <div class="insights-toolbar">
+            <button type="button" class="btn btn-navy" id="insight-new">Add insight</button>
+          </div>
+          <form id="insight-form" class="insight-form" hidden novalidate>
+            <h3 id="insight-form-title">New insight</h3>
+            <input type="hidden" id="ins-id">
+            <div class="insight-grid">
+              <div class="field"><label for="ins-from">From</label><input id="ins-from" type="text" maxlength="80" required placeholder="Bengaluru"></div>
+              <div class="field"><label for="ins-to">To</label><input id="ins-to" type="text" maxlength="80" required placeholder="Kannur"></div>
+              <div class="field"><label>Night depart</label>
+                <div class="insight-windows">
+                  <div><label for="ins-nd-start">Start</label><input id="ins-nd-start" type="time" required></div>
+                  <div><label for="ins-nd-end">End</label><input id="ins-nd-end" type="time" required></div>
+                </div>
+              </div>
+              <div class="field"><label>Night arrive</label>
+                <div class="insight-windows">
+                  <div><label for="ins-na-start">Start</label><input id="ins-na-start" type="time" required></div>
+                  <div><label for="ins-na-end">End</label><input id="ins-na-end" type="time" required></div>
+                </div>
+              </div>
+              <div class="field"><label>Day depart <span class="opt">(optional)</span></label>
+                <div class="insight-windows">
+                  <div><label for="ins-dd-start">Start</label><input id="ins-dd-start" type="time"></div>
+                  <div><label for="ins-dd-end">End</label><input id="ins-dd-end" type="time"></div>
+                </div>
+              </div>
+              <div class="field"><label>Day arrive <span class="opt">(optional)</span></label>
+                <div class="insight-windows">
+                  <div><label for="ins-da-start">Start</label><input id="ins-da-start" type="time"></div>
+                  <div><label for="ins-da-end">End</label><input id="ins-da-end" type="time"></div>
+                </div>
+              </div>
+              <div class="field"><label for="ins-dur-min">Duration min (hours)</label><input id="ins-dur-min" type="number" min="0" max="36" step="0.01" required></div>
+              <div class="field"><label for="ins-dur-max">Duration max (hours)</label><input id="ins-dur-max" type="number" min="0" max="36" step="0.01" required></div>
+              <div class="field"><label for="ins-dur-tmin">Typical min (hours)</label><input id="ins-dur-tmin" type="number" min="0" max="36" step="0.01"></div>
+              <div class="field"><label for="ins-dur-tmax">Typical max (hours)</label><input id="ins-dur-tmax" type="number" min="0" max="36" step="0.01"></div>
+              <div class="field"><label for="ins-fare-min">Overall fare min (₹)</label><input id="ins-fare-min" type="number" min="0" step="1" required></div>
+              <div class="field"><label for="ins-fare-max">Overall fare max (₹)</label><input id="ins-fare-max" type="number" min="0" step="1" required></div>
+              <div class="field"><label for="ins-fare-tmin">Typical fare min (₹)</label><input id="ins-fare-tmin" type="number" min="0" step="1" required></div>
+              <div class="field"><label for="ins-fare-tmax">Typical fare max (₹)</label><input id="ins-fare-tmax" type="number" min="0" step="1" required></div>
+              <div class="field"><label for="ins-buses">Buses (approx)</label><input id="ins-buses" type="number" min="0" step="1" required></div>
+              <div class="field"><label for="ins-ops">Operators (approx)</label><input id="ins-ops" type="number" min="0" step="1" required></div>
+              <div class="field"><label for="ins-sampled">Sampled on</label><input id="ins-sampled" type="date" required></div>
+            </div>
+            <p class="pref-title" style="margin:14px 0 6px">Fare by type</p>
+            <div class="insight-ranges" id="ins-ranges"></div>
+            <button type="button" class="btn btn-ghost" id="ins-add-range">Add fare type</button>
+            <p class="field-error is-visible" id="insight-error" role="alert"></p>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-navy" id="insight-save">Save insight</button>
+              <button type="button" class="btn btn-ghost" id="insight-cancel">Cancel</button>
+            </div>
+          </form>
+          <ul class="insights-list" id="insights-list"></ul>
+          <p class="auth-lead" id="insights-empty" hidden>No insights yet. Add the first route above.</p>
         </div>
       </div>
 

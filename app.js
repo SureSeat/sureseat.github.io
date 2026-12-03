@@ -516,12 +516,139 @@
     if (!est) {
       if (fareBox) fareBox.hidden = true;
       if (fareLine) fareLine.textContent = "";
+    } else {
+      lastFareText = farePhrase(est);
+      if (fareLine) fareLine.textContent = lastFareText + ".";
+      if (fareBox) fareBox.hidden = !fareVisible();
+    }
+    updateInsight();
+  }
+
+  /* ---------- route insights (indicative timings & fares) ---------- */
+  let INSIGHTS = {};
+  const insightBox = $("route-insight");
+  const insightLead = $("insight-lead");
+  const insightFares = $("insight-fares");
+
+  function insightKey(from, to) {
+    function slug(s) {
+      return String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "");
+    }
+    if (!from || !to) return "";
+    return slug(from) + "__" + slug(to);
+  }
+  function fmtInr(n) {
+    const v = Math.round(Number(n));
+    if (!isFinite(v)) return "";
+    return "₹" + v.toLocaleString("en-IN");
+  }
+  function aboutInr(n) {
+    const v = Number(n);
+    if (!isFinite(v)) return fmtInr(n);
+    return fmtInr(Math.round(v / 50) * 50);
+  }
+  function clockLabel(hhmm) {
+    if (!hhmm) return "";
+    return format12h(hhmm);
+  }
+  function clockShort(hhmm) {
+    const p = String(hhmm || "").split(":").map(Number);
+    if (p.length < 2 || !isFinite(p[0])) return "";
+    const h = p[0] % 12 === 0 ? 12 : p[0] % 12;
+    if (!p[1]) return String(h);
+    return h + ":" + pad(p[1]);
+  }
+  function period(hhmm) {
+    const h = Number(String(hhmm || "").split(":")[0]);
+    return h < 12 ? "AM" : "PM";
+  }
+  function windowPhrase(win, loose) {
+    if (!win || !win.start || !win.end) return "";
+    if (loose && period(win.start) === period(win.end)) {
+      return clockShort(win.start) + " to " + clockShort(win.end) + " " + period(win.end);
+    }
+    return clockLabel(win.start) + " to " + clockLabel(win.end);
+  }
+  function insightTypeMatches(rangeType, busType) {
+    const t = String(rangeType || "").toLowerCase();
+    const b = String(busType || "").toLowerCase();
+    if (!b || b === "any") return false;
+    if (b === "ac sleeper") return /ac sleeper|ac seater-sleeper/.test(t) && t.indexOf("non-ac") === -1 && t.indexOf("semi") === -1;
+    if (b === "non-ac sleeper") return t.indexOf("non-ac") !== -1 && /sleeper|seater/.test(t) && t.indexOf("semi") === -1;
+    if (b === "ac seater") return /ac seater/.test(t) && t.indexOf("non-ac") === -1;
+    if (b === "volvo/multi-axle") return /volvo|scania|multiaxle|multi-axle/.test(t) || (/semi/.test(t) && t.indexOf("non-ac") === -1);
+    if (b === "ksrtc") return t.indexOf("ksrtc") !== -1;
+    return t.indexOf(b) !== -1;
+  }
+  function insightLeadText(d) {
+    const bits = [];
+    if (d.nightDepart && d.nightArrive) {
+      bits.push("Usually night buses " + windowPhrase(d.nightDepart, false) + ", reaching " + windowPhrase(d.nightArrive, false) + ".");
+    }
+    if (d.dayDepart && d.dayDepart.start) {
+      bits.push("A few day buses around " + windowPhrase(d.dayDepart, true) + ".");
+    }
+    const fare = d.overallFare || {};
+    if (fare.min != null && fare.max != null) {
+      let line = "Fares about " + aboutInr(fare.min) + " to " + aboutInr(fare.max);
+      if (fare.typicalMin != null && fare.typicalMax != null) {
+        line += ", most " + fmtInr(fare.typicalMin) + " to " + fmtInr(fare.typicalMax);
+      }
+      bits.push(line + ".");
+    }
+    return bits.join(" ");
+  }
+  function currentInsight() {
+    const from = resolveCity(fromCity.value) || fromCity.dataset.city;
+    const to = resolveCity(toCity.value) || toCity.dataset.city;
+    if (!from || !to || from === to) return null;
+    const id = insightKey(from, to);
+    return (id && INSIGHTS[id]) || null;
+  }
+  function updateInsight() {
+    const box = insightBox;
+    if (!box) return;
+    const d = currentInsight();
+    const show = Boolean(d) && (wizardStep === 1 || wizardStep === 2);
+    if (!show) {
+      box.hidden = true;
       return;
     }
-    lastFareText = farePhrase(est);
-    if (fareLine) fareLine.textContent = lastFareText + ".";
-    if (fareBox) fareBox.hidden = !fareVisible();
+    if (insightLead) insightLead.textContent = insightLeadText(d);
+    const type = (busType && busType.value) || "Any";
+    const ranges = d.fareRanges || [];
+    if (insightFares) {
+      insightFares.innerHTML = ranges.map(function (r) {
+        const active = insightTypeMatches(r.type, type);
+        let amt = fmtInr(r.min) + "–" + fmtInr(r.max);
+        if (r.typicalMin != null && r.typicalMax != null) {
+          amt += " (typically " + fmtInr(r.typicalMin) + "–" + fmtInr(r.typicalMax) + ")";
+        }
+        return '<li' + (active ? ' class="is-active"' : "") + ">"
+          + '<span class="insight-type"></span><span class="insight-amt"></span></li>';
+      }).join("");
+      ranges.forEach(function (r, i) {
+        const li = insightFares.children[i];
+        if (!li) return;
+        li.querySelector(".insight-type").textContent = r.type;
+        let amt = fmtInr(r.min) + "–" + fmtInr(r.max);
+        if (r.typicalMin != null && r.typicalMax != null) {
+          amt += " (typically " + fmtInr(r.typicalMin) + "–" + fmtInr(r.typicalMax) + ")";
+        }
+        li.querySelector(".insight-amt").textContent = amt;
+      });
+      insightFares.hidden = ranges.length === 0;
+    }
+    box.hidden = false;
+    window.__sureseatInsightId = insightKey(
+      resolveCity(fromCity.value) || fromCity.dataset.city,
+      resolveCity(toCity.value) || toCity.dataset.city
+    );
+    if (window.SureSeatInsights && typeof window.SureSeatInsights.onShown === "function") {
+      window.SureSeatInsights.onShown(window.__sureseatInsightId, d);
+    }
   }
+
 
   /* ---------- validation + message ---------- */
   function normalisePhone(raw) {
@@ -1064,6 +1191,17 @@
     .then(function (data) { FARES = data; updateFare(); })
     .catch(function () { FARES = null; updateFare(); });
 
+  fetch("data/routeInsights.json", { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (data) {
+      const list = (data && data.routes) || [];
+      list.forEach(function (row) {
+        if (row && row.id) INSIGHTS[row.id] = row;
+      });
+      updateInsight();
+    })
+    .catch(function () { updateInsight(); });
+
   /* Hooks for auth.js — booking still works if that module is absent. */
   window.SureSeatForm = {
     closeNav: closeMenu,
@@ -1132,6 +1270,11 @@
     },
     onPassengersRendered: null,
     onRequestSent: null,
+    insightKey: insightKey,
+    applyInsight: function (id, data) {
+      if (id && data) { INSIGHTS[id] = data; updateInsight(); }
+    },
+    currentInsightId: function () { return window.__sureseatInsightId || ""; },
     syncDoneActions: syncDoneActions,
     startNewBooking: function () { hideBookingDone(true); }
   };

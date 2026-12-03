@@ -406,18 +406,280 @@ async function onStaffClick(e) {
   catch (err) { setText($("staff-error"), "Couldn’t remove: " + friendlyError(err)); }
 }
 
+/* ---------- route insights ---------- */
+function insightKey(from, to) {
+  function slug(s) {
+    return String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "");
+  }
+  return slug(from) + "__" + slug(to);
+}
+function clockVal(v) { return v && /^\d{2}:\d{2}/.test(v) ? v.slice(0, 5) : ""; }
+function readWindow(startId, endId) {
+  const start = clockVal($(startId) && $(startId).value);
+  const end = clockVal($(endId) && $(endId).value);
+  if (!start && !end) return null;
+  if (!start || !end) return { start: start, end: end, incomplete: true };
+  return { start: start, end: end };
+}
+function setWindow(startId, endId, win) {
+  if ($(startId)) $(startId).value = win && win.start ? clockVal(win.start) : "";
+  if ($(endId)) $(endId).value = win && win.end ? clockVal(win.end) : "";
+}
+function numOrNull(id) {
+  const n = parseNum($(id) && $(id).value);
+  if (n === null) return null;
+  return n;
+}
+function requireNum(id, label, errs) {
+  const n = numOrNull(id);
+  if (n === null || isNaN(n)) { errs.push("Enter " + label + "."); return null; }
+  return n;
+}
+function addRangeRow(data) {
+  const row = document.createElement("div");
+  row.className = "insight-range-row";
+  row.innerHTML =
+    '<div class="field"><label>Type</label><input class="ins-rt" type="text" maxlength="80" placeholder="AC Sleeper"></div>' +
+    '<div class="field"><label>Min ₹</label><input class="ins-rmin" type="number" min="0" step="1"></div>' +
+    '<div class="field"><label>Max ₹</label><input class="ins-rmax" type="number" min="0" step="1"></div>' +
+    '<div class="field"><label>Typical min</label><input class="ins-rtmin" type="number" min="0" step="1"></div>' +
+    '<div class="field"><label>Typical max</label><input class="ins-rtmax" type="number" min="0" step="1"></div>' +
+    '<button type="button" class="btn btn-ghost ins-rdel">Remove</button>';
+  if (data) {
+    row.querySelector(".ins-rt").value = data.type || "";
+    if (data.min != null) row.querySelector(".ins-rmin").value = data.min;
+    if (data.max != null) row.querySelector(".ins-rmax").value = data.max;
+    if (data.typicalMin != null) row.querySelector(".ins-rtmin").value = data.typicalMin;
+    if (data.typicalMax != null) row.querySelector(".ins-rtmax").value = data.typicalMax;
+  }
+  row.querySelector(".ins-rdel").addEventListener("click", function () { row.remove(); });
+  $("ins-ranges").appendChild(row);
+}
+function resetInsightForm() {
+  $("insight-form").reset();
+  $("ins-id").value = "";
+  $("insight-form-title").textContent = "New insight";
+  $("ins-ranges").innerHTML = "";
+  addRangeRow();
+  setText($("insight-error"), "");
+}
+function openInsightForm(data) {
+  resetInsightForm();
+  $("insight-form").hidden = false;
+  if (!data) {
+    $("insight-form-title").textContent = "New insight";
+    return;
+  }
+  $("insight-form-title").textContent = "Edit insight";
+  $("ins-id").value = data.id || insightKey(data.from, data.to);
+  $("ins-from").value = data.from || "";
+  $("ins-to").value = data.to || "";
+  setWindow("ins-nd-start", "ins-nd-end", data.nightDepart);
+  setWindow("ins-na-start", "ins-na-end", data.nightArrive);
+  setWindow("ins-dd-start", "ins-dd-end", data.dayDepart);
+  setWindow("ins-da-start", "ins-da-end", data.dayArrive);
+  const dur = data.durationRange || {};
+  $("ins-dur-min").value = dur.min != null ? dur.min : "";
+  $("ins-dur-max").value = dur.max != null ? dur.max : "";
+  $("ins-dur-tmin").value = dur.typicalMin != null ? dur.typicalMin : "";
+  $("ins-dur-tmax").value = dur.typicalMax != null ? dur.typicalMax : "";
+  const ov = data.overallFare || {};
+  $("ins-fare-min").value = ov.min != null ? ov.min : "";
+  $("ins-fare-max").value = ov.max != null ? ov.max : "";
+  $("ins-fare-tmin").value = ov.typicalMin != null ? ov.typicalMin : "";
+  $("ins-fare-tmax").value = ov.typicalMax != null ? ov.typicalMax : "";
+  $("ins-buses").value = data.busesApprox != null ? data.busesApprox : "";
+  $("ins-ops").value = data.operatorsApprox != null ? data.operatorsApprox : "";
+  $("ins-sampled").value = data.sampledOn || "";
+  $("ins-ranges").innerHTML = "";
+  const ranges = data.fareRanges && data.fareRanges.length ? data.fareRanges : [{}];
+  ranges.forEach(addRangeRow);
+}
+function collectInsight() {
+  const errs = [];
+  const from = ($("ins-from").value || "").trim();
+  const to = ($("ins-to").value || "").trim();
+  if (from.length < 2) errs.push("Enter a From city.");
+  if (to.length < 2) errs.push("Enter a To city.");
+  const nightDepart = readWindow("ins-nd-start", "ins-nd-end");
+  const nightArrive = readWindow("ins-na-start", "ins-na-end");
+  if (!nightDepart || nightDepart.incomplete) errs.push("Enter a complete night departure window.");
+  if (!nightArrive || nightArrive.incomplete) errs.push("Enter a complete night arrival window.");
+  const dayDepart = readWindow("ins-dd-start", "ins-dd-end");
+  const dayArrive = readWindow("ins-da-start", "ins-da-end");
+  if (dayDepart && dayDepart.incomplete) errs.push("Day departure needs both start and end, or leave both blank.");
+  if (dayArrive && dayArrive.incomplete) errs.push("Day arrival needs both start and end, or leave both blank.");
+  const durMin = requireNum("ins-dur-min", "duration min", errs);
+  const durMax = requireNum("ins-dur-max", "duration max", errs);
+  if (durMin != null && durMax != null && durMin > durMax) errs.push("Duration min must be less than or equal to max.");
+  const durTmin = numOrNull("ins-dur-tmin");
+  const durTmax = numOrNull("ins-dur-tmax");
+  if ((durTmin != null) !== (durTmax != null)) errs.push("Enter both typical duration values, or neither.");
+  if (durTmin != null && durTmax != null && durTmin > durTmax) errs.push("Typical duration min must be less than or equal to max.");
+  const fareMin = requireNum("ins-fare-min", "overall fare min", errs);
+  const fareMax = requireNum("ins-fare-max", "overall fare max", errs);
+  const fareTmin = requireNum("ins-fare-tmin", "typical fare min", errs);
+  const fareTmax = requireNum("ins-fare-tmax", "typical fare max", errs);
+  if (fareMin != null && fareMax != null && fareMin > fareMax) errs.push("Overall fare min must be less than or equal to max.");
+  if (fareTmin != null && fareTmax != null && fareTmin > fareTmax) errs.push("Typical fare min must be less than or equal to max.");
+  if (fareMin != null && fareTmin != null && fareTmin < fareMin) errs.push("Typical fare min cannot be below the overall min.");
+  if (fareMax != null && fareTmax != null && fareTmax > fareMax) errs.push("Typical fare max cannot be above the overall max.");
+  const buses = requireNum("ins-buses", "buses approx", errs);
+  const ops = requireNum("ins-ops", "operators approx", errs);
+  const sampledOn = $("ins-sampled").value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(sampledOn || "")) errs.push("Choose a sampled-on date.");
+  const fareRanges = [];
+  $("ins-ranges").querySelectorAll(".insight-range-row").forEach(function (row) {
+    const type = row.querySelector(".ins-rt").value.trim();
+    const min = parseNum(row.querySelector(".ins-rmin").value);
+    const max = parseNum(row.querySelector(".ins-rmax").value);
+    const tmin = parseNum(row.querySelector(".ins-rtmin").value);
+    const tmax = parseNum(row.querySelector(".ins-rtmax").value);
+    if (!type && min === null && max === null && tmin === null && tmax === null) return;
+    if (!type || min === null || isNaN(min) || max === null || isNaN(max)) {
+      errs.push("Each fare type needs a name, min and max.");
+      return;
+    }
+    if (min > max) errs.push(type + ": min must be less than or equal to max.");
+    const item = { type: type, min: min, max: max };
+    if (tmin !== null || tmax !== null) {
+      if (tmin === null || tmax === null || isNaN(tmin) || isNaN(tmax)) errs.push(type + ": enter both typical fares, or neither.");
+      else if (tmin > tmax) errs.push(type + ": typical min must be less than or equal to max.");
+      else { item.typicalMin = tmin; item.typicalMax = tmax; }
+    }
+    fareRanges.push(item);
+  });
+  if (!fareRanges.length) errs.push("Add at least one fare type.");
+  if (errs.length) return { error: errs[0] };
+  const id = ($("ins-id").value && $("ins-from").value && insightKey($("ins-id").value, "") === $("ins-id").value)
+    ? $("ins-id").value
+    : insightKey(from, to);
+  // If from/to changed on edit, use the new key.
+  const data = {
+    from: from,
+    to: to,
+    nightDepart: { start: nightDepart.start, end: nightDepart.end },
+    nightArrive: { start: nightArrive.start, end: nightArrive.end },
+    durationRange: { min: durMin, max: durMax },
+    fareRanges: fareRanges,
+    overallFare: { min: fareMin, max: fareMax, typicalMin: fareTmin, typicalMax: fareTmax },
+    operatorsApprox: Math.round(ops),
+    busesApprox: Math.round(buses),
+    sampledOn: sampledOn,
+    updatedAt: serverTimestamp(),
+    updatedBy: myEmail
+  };
+  if (durTmin != null && durTmax != null) {
+    data.durationRange.typicalMin = durTmin;
+    data.durationRange.typicalMax = durTmax;
+  }
+  if (dayDepart) data.dayDepart = { start: dayDepart.start, end: dayDepart.end };
+  if (dayArrive) data.dayArrive = { start: dayArrive.start, end: dayArrive.end };
+  return { id: insightKey(from, to), data: data, previousId: $("ins-id").value || "" };
+}
+let insightDocs = [];
+async function loadInsights() {
+  setText($("insight-error"), "");
+  try {
+    const snap = await getDocs(collection(db, "routeInsights"));
+    insightDocs = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+    insightDocs.sort(function (a, b) { return String(a.from + a.to).localeCompare(String(b.from + b.to)); });
+    renderInsights();
+  } catch (err) {
+    setText($("insight-error"), "Couldn’t load insights: " + friendlyError(err));
+  }
+}
+function renderInsights() {
+  const list = $("insights-list");
+  const empty = $("insights-empty");
+  list.innerHTML = "";
+  if (!insightDocs.length) {
+    if (empty) empty.hidden = false;
+    return;
+  }
+  if (empty) empty.hidden = true;
+  insightDocs.forEach(function (d) {
+    const li = document.createElement("li");
+    const ov = d.overallFare || {};
+    const fare = (ov.min != null && ov.max != null) ? ("₹" + ov.min + "–₹" + ov.max) : "";
+    li.innerHTML =
+      "<div><strong></strong><div class=\"insight-meta\"></div></div>" +
+      "<div class=\"insight-actions\">" +
+      "<button type=\"button\" class=\"btn btn-ghost\" data-edit-insight></button>" +
+      "<button type=\"button\" class=\"btn btn-ghost\" data-del-insight></button></div>";
+    li.querySelector("strong").textContent = (d.from || "—") + " → " + (d.to || "—");
+    li.querySelector(".insight-meta").textContent = [fare, d.sampledOn ? ("sampled " + d.sampledOn) : ""].filter(Boolean).join(" · ");
+    const ed = li.querySelector("[data-edit-insight]");
+    ed.textContent = "Edit";
+    ed.setAttribute("data-edit-insight", d.id);
+    const del = li.querySelector("[data-del-insight]");
+    del.textContent = "Delete";
+    del.setAttribute("data-del-insight", d.id);
+    list.appendChild(li);
+  });
+}
+async function onInsightSave(e) {
+  e.preventDefault();
+  const collected = collectInsight();
+  if (collected.error) { setText($("insight-error"), collected.error); return; }
+  setText($("insight-error"), "");
+  try {
+    await setDoc(doc(db, "routeInsights", collected.id), collected.data);
+    if (collected.previousId && collected.previousId !== collected.id) {
+      try { await deleteDoc(doc(db, "routeInsights", collected.previousId)); } catch (err) { /* keep the new doc */ }
+    }
+    $("insight-form").hidden = true;
+    await loadInsights();
+  } catch (err) {
+    setText($("insight-error"), "Couldn’t save: " + friendlyError(err));
+  }
+}
+async function onInsightListClick(e) {
+  const edit = e.target.closest("[data-edit-insight]");
+  if (edit) {
+    const id = edit.getAttribute("data-edit-insight");
+    const d = insightDocs.filter(function (x) { return x.id === id; })[0];
+    if (d) {
+      openInsightForm(d);
+      $("insight-form").scrollIntoView({ block: "nearest" });
+    }
+    return;
+  }
+  const del = e.target.closest("[data-del-insight]");
+  if (!del) return;
+  const id = del.getAttribute("data-del-insight");
+  if (!armed["ri" + id]) {
+    del.textContent = "Tap again to delete";
+    armed["ri" + id] = window.setTimeout(function () { delete armed["ri" + id]; if (del.isConnected) del.textContent = "Delete"; }, 3500);
+    return;
+  }
+  window.clearTimeout(armed["ri" + id]); delete armed["ri" + id];
+  try { await deleteDoc(doc(db, "routeInsights", id)); await loadInsights(); }
+  catch (err) { setText($("insight-error"), "Couldn’t delete: " + friendlyError(err)); }
+}
+function bindInsights() {
+  if (!$("insight-form")) return;
+  $("insight-new").addEventListener("click", function () { openInsightForm(null); });
+  $("insight-cancel").addEventListener("click", function () { $("insight-form").hidden = true; setText($("insight-error"), ""); });
+  $("insight-form").addEventListener("submit", onInsightSave);
+  $("ins-add-range").addEventListener("click", function () { addRangeRow(); });
+  $("insights-list").addEventListener("click", onInsightListClick);
+}
+
 /* ---------- tabs ---------- */
 function showTab(name) {
-  const staffOn = name === "staff";
-  $("panel-bookings").hidden = staffOn;
-  $("panel-staff").hidden = !staffOn;
+  ["bookings", "insights", "staff"].forEach(function (t) {
+    const p = $("panel-" + t);
+    if (p) p.hidden = t !== name;
+  });
   document.querySelectorAll("[data-atab]").forEach(function (b) {
     const on = b.getAttribute("data-atab") === name;
     b.classList.toggle("is-active", on);
     b.setAttribute("aria-selected", on ? "true" : "false");
     b.tabIndex = on ? 0 : -1;
   });
-  if (staffOn) loadStaff();
+  if (name === "staff") loadStaff();
+  if (name === "insights") loadInsights();
 }
 
 /* ---------- idle timeout (single constant IDLE_MS; warning at 14/15) ---------- */
@@ -554,6 +816,7 @@ function bind() {
   $("admin-signout").addEventListener("click", doSignOut);
   $("denied-signout").addEventListener("click", doSignOut);
   document.querySelectorAll("[data-atab]").forEach(function (b) { b.addEventListener("click", function () { showTab(b.getAttribute("data-atab")); }); });
+  bindInsights();
   const body = $("bk-body");
   body.addEventListener("input", onRowInput);
   body.addEventListener("change", onRowInput);

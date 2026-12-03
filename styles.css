@@ -1170,6 +1170,79 @@ section.block {
 
 .submit-row .btn { min-width: 240px; font-size: 1.02rem; }
 
+.route-insight {
+  margin: 16px 0 8px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--line);
+  background: var(--cream-50);
+  border-radius: var(--radius-sm);
+}
+.route-insight[hidden] { display: none; }
+.insight-kicker {
+  margin: 0 0 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.insight-lead {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.insight-fares {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.insight-fares li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-size: 0.88rem;
+  color: var(--navy-800);
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+.insight-fares .insight-type { min-width: 0; max-width: 100%; }
+.insight-fares .insight-amt {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+@media (min-width: 720px) {
+  .insight-fares li {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .insight-fares .insight-type {
+    flex: 1 1 10rem;
+    min-width: 8rem;
+  }
+  .insight-fares .insight-amt {
+    flex: 0 1 auto;
+    text-align: right;
+  }
+}
+.insight-fares li.is-active {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-weight: 600;
+}
+.insight-note {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
 .fare-estimate {
   margin-top: 4px;
   padding: 14px 16px;
