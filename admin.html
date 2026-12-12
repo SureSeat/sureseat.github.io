@@ -59,6 +59,7 @@
       <div class="cust-tabs admin-tabs" role="tablist" aria-label="Admin sections">
         <button type="button" class="cust-tab is-active" role="tab" id="atab-bookings" aria-selected="true" aria-controls="panel-bookings" data-atab="bookings">Bookings</button>
         <button type="button" class="cust-tab" role="tab" id="atab-insights" aria-selected="false" aria-controls="panel-insights" data-atab="insights" tabindex="-1">Route insights</button>
+        <button type="button" class="cust-tab" role="tab" id="atab-promos" aria-selected="false" aria-controls="panel-promos" data-atab="promos" tabindex="-1">Promo codes</button>
         <button type="button" class="cust-tab" role="tab" id="atab-staff" aria-selected="false" aria-controls="panel-staff" data-atab="staff" tabindex="-1">Staff admins</button>
       </div>
 
@@ -164,6 +165,24 @@
           </form>
           <ul class="insights-list" id="insights-list"></ul>
           <p class="auth-lead" id="insights-empty" hidden>No insights yet. Add the first route above.</p>
+        </div>
+      </div>
+
+      <div id="panel-promos" role="tabpanel" aria-labelledby="atab-promos" hidden>
+        <div class="admin-card">
+          <h2>Promo codes</h2>
+          <p class="auth-lead">Customers can enter a code on the review step of the booking form. An applied code is shown in the WhatsApp message, e.g. “Promo: PROMO75 (₹75 off)”. You apply the discount yourself when you confirm the booking. Codes are not case-sensitive. An expiry date means the code works until the end of that day (India time).</p>
+          <form id="promo-form" class="promo-form" novalidate>
+            <div class="field"><label for="promo-new-code">Code</label><input id="promo-new-code" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. PROMO75"></div>
+            <div class="field"><label for="promo-new-type">Discount type</label><select id="promo-new-type"><option value="flat">Flat amount (₹)</option><option value="percent">Percentage (%)</option></select></div>
+            <div class="field"><label for="promo-new-value">Value</label><input id="promo-new-value" type="number" min="1" step="1" inputmode="decimal" placeholder="75"></div>
+            <div class="field"><label for="promo-new-expiry">Expiry date <span class="opt">(optional)</span></label><input id="promo-new-expiry" type="date"></div>
+            <button type="submit" class="btn btn-navy" id="promo-add">Add code</button>
+          </form>
+          <p class="field-error is-visible" id="promo-error" role="alert"></p>
+          <p class="auth-lead" id="promo-status" role="status"></p>
+          <ul class="promo-list" id="promo-list"></ul>
+          <p class="auth-lead" id="promo-empty" hidden>No promo codes yet. Add one above.</p>
         </div>
       </div>
 

@@ -537,6 +537,7 @@
       if (fareLine) fareLine.textContent = lastFareText + ".";
       if (fareBox) fareBox.hidden = !fareVisible();
     }
+    renderFarePromo(est);
     updateInsight();
   }
 
@@ -758,6 +759,90 @@
     return { from: from, to: to, boarding: boarding, drop: drop, date: dateInput.value, pax: pax, passengers: passengers, phone: phone };
   }
 
+  /* ---------- promo codes (promo.js reads Firestore promoCodes/{CODE}) ---------- */
+  const promoInput = $("promo-code"), promoApply = $("promo-apply"), promoRemove = $("promo-remove");
+  const promoStatus = $("promo-status"), farePromo = $("fare-promo");
+  let appliedPromo = null; // { code, type, value }
+  let promoBusy = null;
+
+  function promoOffText(p) {
+    if (!p) return "";
+    if (p.type === "percent") return String(Number(p.value)) + "% off";
+    return formatINR(p.value) + " off";
+  }
+  function promoLine(p) {
+    return p ? "Promo: " + p.code + " (" + promoOffText(p) + ")" : "";
+  }
+  function promoNorm(v) {
+    return String(v || "").trim().toUpperCase().replace(/\s+/g, "");
+  }
+  function setPromoStatus(text, kind) {
+    if (!promoStatus) return;
+    promoStatus.textContent = text || "";
+    promoStatus.classList.toggle("is-ok", kind === "ok");
+    promoStatus.classList.toggle("is-bad", kind === "bad");
+  }
+  function renderFarePromo(est) {
+    if (!farePromo) return;
+    if (!appliedPromo || !(est || lastFareText)) { farePromo.hidden = true; farePromo.textContent = ""; return; }
+    farePromo.textContent = "Promo " + appliedPromo.code + " applied: " + promoOffText(appliedPromo) + " the final fare.";
+    farePromo.hidden = false;
+  }
+  function setPromoApplied(p) {
+    appliedPromo = p;
+    if (promoInput && p) promoInput.value = p.code;
+    if (promoApply) promoApply.hidden = Boolean(p);
+    if (promoRemove) promoRemove.hidden = !p;
+    if (promoInput) promoInput.readOnly = Boolean(p);
+    renderFarePromo();
+    if (wizardStep === 4) renderReview();
+  }
+  function clearPromo(keepText) {
+    setPromoApplied(null);
+    if (promoInput && !keepText) promoInput.value = "";
+    setPromoStatus("", "");
+  }
+  function applyPromo() {
+    if (!promoInput) return Promise.resolve(null);
+    const raw = promoNorm(promoInput.value);
+    if (!raw) { clearPromo(true); return Promise.resolve(null); }
+    if (appliedPromo && appliedPromo.code === raw) return Promise.resolve(appliedPromo);
+    const api = window.SureSeatPromo;
+    if (!api || typeof api.check !== "function") {
+      setPromoStatus("Promo codes can’t be checked right now. You can continue without a code.", "bad");
+      return Promise.resolve(null);
+    }
+    if (promoApply) { promoApply.disabled = true; promoApply.textContent = "Checking…"; }
+    setPromoStatus("Checking code…", "");
+    promoBusy = Promise.resolve().then(function () { return api.check(raw); }).catch(function () { return { status: "error" }; }).then(function (res) {
+      if (promoApply) { promoApply.disabled = false; promoApply.textContent = "Apply"; }
+      promoBusy = null;
+      if (promoNorm(promoInput.value) !== raw) return null; // customer changed the code meanwhile
+      if (res && res.status === "ok") {
+        setPromoApplied({ code: res.code, type: res.type, value: res.value });
+        setPromoStatus(res.code + " applied: " + promoOffText(res), "ok");
+        return appliedPromo;
+      }
+      setPromoApplied(null);
+      if (res && res.status === "expired") setPromoStatus("Sorry, " + raw + " has expired. You can still book without a code.", "bad");
+      else if (res && res.status === "error") setPromoStatus("Couldn’t check this code right now. You can continue without a code.", "bad");
+      else setPromoStatus("Sorry, " + raw + " isn’t a valid promo code. You can continue without a code.", "bad");
+      return null;
+    });
+    return promoBusy;
+  }
+  if (promoApply) promoApply.addEventListener("click", function () { applyPromo(); });
+  if (promoRemove) promoRemove.addEventListener("click", function () { clearPromo(false); if (promoInput) promoInput.focus(); });
+  if (promoInput) {
+    promoInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); applyPromo(); }
+    });
+    promoInput.addEventListener("input", function () {
+      if (appliedPromo && promoNorm(promoInput.value) !== appliedPromo.code) setPromoApplied(null);
+      if (!appliedPromo) setPromoStatus("", "");
+    });
+  }
+
   function buildMessage(d) {
     const time = timePref.value === "__specific" ? "Around " + format12h(timeSpecific.value) : timePref.value;
     const prefs = PREFS.filter(function (p) { return chosenPrefs.has(p); });
@@ -777,6 +862,7 @@
       "Time: " + time,
       "Bus type: " + busType.value,
       lastFareText ? lastFareText : null,
+      appliedPromo ? promoLine(appliedPromo) : null,
       "Bus/operator: " + operator,
       "Seats: " + d.pax + " | Preference: " + pref,
       "Passenger(s): " + paxLines.join("; "),
@@ -889,7 +975,8 @@
           "Bus type: " + (state.busType || "Any"),
           "Operator: " + (state.operator || "Any"),
           "Seats: " + (state.pax || 1) + " · Preference: " + prefs,
-          fare
+          fare,
+          state.promo || ""
         ]) +
         doneBlock("Passengers", paxLines.concat(["Phone: " + (state.phone || "—")]));
     }
@@ -933,6 +1020,7 @@
     setMinDate();
     clearErrors();
     lastFareText = "";
+    clearPromo(false);
     updateFare();
     wizardMax = 1;
     setWizardStep(1, { silent: true });
@@ -965,7 +1053,8 @@
       prefs: record.prefs || [],
       passengers: record.passengers || [],
       phone: data.phone,
-      fare: lastFareText || record.fareEstimate || ""
+      fare: lastFareText || record.fareEstimate || "",
+      promo: appliedPromo ? promoLine(appliedPromo) : ""
     };
   }
   function finishSubmit(popup, url, state, data) {
@@ -990,7 +1079,6 @@
     if (submitting) return;
     const data = validate();
     if (!data) return;
-    const baseMessage = buildMessage(data);
     // Open a tab in this click so mobile popup blockers do not swallow WhatsApp.
     let popup = null;
     try {
@@ -1000,6 +1088,20 @@
         popup.document.write("<p style=\"font:16px system-ui,sans-serif;padding:24px\">Opening WhatsApp…</p>");
       }
     } catch (err) { popup = null; }
+    // If a code was typed but not applied (or is being checked), check it before building the message.
+    if (promoBusy || (promoInput && promoNorm(promoInput.value) && !appliedPromo)) {
+      submitting = true;
+      Promise.resolve(promoBusy || applyPromo()).catch(function () { return null; }).then(function () {
+        submitting = false;
+        submitBooking(data, popup);
+      });
+      return;
+    }
+    submitBooking(data, popup);
+  });
+
+  function submitBooking(data, popup) {
+    const baseMessage = buildMessage(data);
 
     submitting = true;
     if (bookBtn) {
@@ -1014,7 +1116,7 @@
       window.__lastWaUrl = url;
       finishSubmit(popup, url, stateFromBooking(data, record, ref, url, message), data);
     });
-  });
+  }
 
   if ($("done-another")) {
     $("done-another").addEventListener("click", function () { hideBookingDone(true); });
@@ -1094,7 +1196,8 @@
         "Bus type: " + (busType.value || "Any"),
         "Operator: " + operator,
         "Seats: " + pax + " · Preference: " + (prefs.length ? prefs.join(", ") : "No preference"),
-        lastFareText || ""
+        lastFareText || "",
+        appliedPromo ? promoLine(appliedPromo) : ""
       ]) +
       reviewBlock(3, "Passengers", paxLines.concat(["Phone: " + phone]));
   }

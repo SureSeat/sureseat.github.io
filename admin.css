@@ -170,3 +170,29 @@
 .idle-warn[hidden] { display: none !important; }
 .idle-warn p { margin: 0; font-weight: 600; font-size: 0.95rem; }
 .idle-warn .btn { height: 40px; padding: 0 16px; width: auto; margin: 0; }
+
+/* Promo codes tab */
+.admin-tabs { max-width: 680px; grid-template-columns: repeat(4, 1fr); }
+.promo-form { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin: 12px 0 4px; }
+.promo-form .field { flex: 1 1 150px; min-width: 0; }
+.promo-form .field input, .promo-form .field select { width: 100%; }
+.promo-form .btn { height: 48px; padding: 0 22px; }
+.promo-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.promo-list li {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 16px; padding: 12px 14px; border: 1px solid var(--line);
+  border-radius: var(--radius-sm); background: var(--white);
+}
+.promo-list li.is-off { background: var(--cream-50); }
+.promo-list .promo-meta { color: var(--muted); font-size: 0.85rem; }
+.promo-list .promo-code { font-weight: 600; color: var(--navy-900); letter-spacing: 0.02em; }
+.promo-list .promo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.promo-state { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.promo-state.on { background: #e6f4ec; color: var(--success); }
+.promo-state.off { background: var(--cream-200); color: var(--muted); }
+.promo-state.exp { background: #fdecea; color: #a3340f; }
+/* Phones: four tabs in a 2 x 2 grid so none are cut off */
+@media (max-width: 560px) {
+  .admin-tabs { grid-template-columns: 1fr 1fr; max-width: none; }
+  .admin-tabs .cust-tab { font-size: 0.9rem; }
+}

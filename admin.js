@@ -666,9 +666,116 @@ function bindInsights() {
   $("insights-list").addEventListener("click", onInsightListClick);
 }
 
+/* ---------- promo codes (promoCodes/{CODE}) ---------- */
+let promoDocs = [];
+function promoToday() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+function promoExpired(d) { return typeof d.expiry === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.expiry) && d.expiry < promoToday(); }
+function promoDiscount(d) {
+  return d.type === "percent" ? String(Number(d.value)) + "% off" : "\u20b9" + Number(d.value).toLocaleString("en-IN") + " off";
+}
+async function loadPromos() {
+  setText($("promo-error"), "");
+  try {
+    const snap = await getDocs(collection(db, "promoCodes"));
+    promoDocs = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+    promoDocs.sort(function (a, b) { return a.id.localeCompare(b.id); });
+  } catch (err) { promoDocs = []; setText($("promo-error"), "Couldn’t load promo codes: " + friendlyError(err)); }
+  renderPromos();
+}
+function renderPromos() {
+  const list = $("promo-list");
+  if (!list) return;
+  list.innerHTML = "";
+  $("promo-empty").hidden = promoDocs.length > 0;
+  promoDocs.forEach(function (d) {
+    const li = document.createElement("li");
+    if (d.active !== true) li.classList.add("is-off");
+    const exp = promoExpired(d);
+    const state = d.active !== true ? '<span class="promo-state off">Disabled</span>'
+      : (exp ? '<span class="promo-state exp">Expired</span>' : '<span class="promo-state on">Active</span>');
+    const expiry = d.expiry ? ("Expires " + fmtDay(d.expiry)) : "No expiry";
+    li.innerHTML =
+      '<div><span class="promo-code"></span>' + state + '<div class="promo-meta"></div></div>' +
+      '<div class="promo-actions">' +
+      '<button type="button" class="btn btn-ghost" data-toggle-promo></button>' +
+      '<button type="button" class="btn btn-ghost" data-del-promo>Delete</button></div>';
+    li.querySelector(".promo-code").textContent = d.id;
+    li.querySelector(".promo-meta").textContent = promoDiscount(d) + " · " + expiry;
+    const tg = li.querySelector("[data-toggle-promo]");
+    tg.textContent = d.active === true ? "Disable" : "Enable";
+    tg.setAttribute("data-toggle-promo", d.id);
+    li.querySelector("[data-del-promo]").setAttribute("data-del-promo", d.id);
+    list.appendChild(li);
+  });
+}
+async function addPromo(e) {
+  e.preventDefault();
+  const code = $("promo-new-code").value.trim().toUpperCase().replace(/\s+/g, "");
+  const type = $("promo-new-type").value === "percent" ? "percent" : "flat";
+  const value = Number($("promo-new-value").value);
+  const expiry = $("promo-new-expiry").value || "";
+  setText($("promo-error"), ""); setText($("promo-status"), "");
+  if (!/^[A-Z0-9][A-Z0-9_-]{1,23}$/.test(code)) { setText($("promo-error"), "Code must be 2–24 letters, numbers, - or _ (e.g. PROMO75)."); return; }
+  if (!(value > 0) || (type === "flat" && value > 100000) || (type === "percent" && value > 100)) {
+    setText($("promo-error"), type === "percent" ? "Enter a percentage between 1 and 100." : "Enter a discount amount in rupees."); return;
+  }
+  if (expiry && !/^\d{4}-\d{2}-\d{2}$/.test(expiry)) { setText($("promo-error"), "Enter a valid expiry date."); return; }
+  if (promoDocs.some(function (d) { return d.id === code; })) { setText($("promo-error"), code + " already exists. Enable it or delete it from the list."); return; }
+  try {
+    await setDoc(doc(db, "promoCodes", code), {
+      code: code, type: type, value: Math.round(value * 100) / 100, active: true, expiry: expiry,
+      createdAt: serverTimestamp(), updatedAt: serverTimestamp(), updatedBy: myEmail
+    });
+    $("promo-form").reset();
+    setText($("promo-status"), code + " added.");
+    await loadPromos();
+  } catch (err) { setText($("promo-error"), "Couldn’t add code: " + friendlyError(err)); }
+}
+async function onPromoListClick(e) {
+  const tg = e.target.closest("[data-toggle-promo]");
+  if (tg) {
+    const id = tg.getAttribute("data-toggle-promo");
+    const d = promoDocs.filter(function (x) { return x.id === id; })[0];
+    if (!d) return;
+    tg.disabled = true;
+    try {
+      await setDoc(doc(db, "promoCodes", id), {
+        code: id,
+        type: d.type === "percent" ? "percent" : "flat",
+        value: Number(d.value),
+        active: d.active !== true,
+        expiry: typeof d.expiry === "string" ? d.expiry : "",
+        createdAt: d.createdAt || serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        updatedBy: myEmail
+      });
+    } catch (err) { setText($("promo-error"), "Couldn’t update: " + friendlyError(err)); }
+    await loadPromos();
+    return;
+  }
+  const del = e.target.closest("[data-del-promo]");
+  if (!del) return;
+  const id = del.getAttribute("data-del-promo");
+  if (!armed["pc" + id]) {
+    del.textContent = "Tap again to delete";
+    armed["pc" + id] = window.setTimeout(function () { delete armed["pc" + id]; if (del.isConnected) del.textContent = "Delete"; }, 3500);
+    return;
+  }
+  window.clearTimeout(armed["pc" + id]); delete armed["pc" + id];
+  try { await deleteDoc(doc(db, "promoCodes", id)); await loadPromos(); }
+  catch (err) { setText($("promo-error"), "Couldn’t delete: " + friendlyError(err)); }
+}
+function bindPromos() {
+  if (!$("promo-form")) return;
+  $("promo-form").addEventListener("submit", addPromo);
+  $("promo-list").addEventListener("click", onPromoListClick);
+}
+
 /* ---------- tabs ---------- */
 function showTab(name) {
-  ["bookings", "insights", "staff"].forEach(function (t) {
+  ["bookings", "insights", "promos", "staff"].forEach(function (t) {
     const p = $("panel-" + t);
     if (p) p.hidden = t !== name;
   });
@@ -680,6 +787,7 @@ function showTab(name) {
   });
   if (name === "staff") loadStaff();
   if (name === "insights") loadInsights();
+  if (name === "promos") loadPromos();
 }
 
 /* ---------- idle timeout (single constant IDLE_MS; warning at 14/15) ---------- */
@@ -817,6 +925,7 @@ function bind() {
   $("denied-signout").addEventListener("click", doSignOut);
   document.querySelectorAll("[data-atab]").forEach(function (b) { b.addEventListener("click", function () { showTab(b.getAttribute("data-atab")); }); });
   bindInsights();
+  bindPromos();
   const body = $("bk-body");
   body.addEventListener("input", onRowInput);
   body.addEventListener("change", onRowInput);

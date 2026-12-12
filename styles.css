@@ -1885,3 +1885,24 @@ body:not(.wa-float-away):not(.auth-pending):not(.is-choosing) .panel-profile {
 @media (min-width: 721px) {
   .nav { display: flex !important; }
 }
+
+
+/* ---------- promo code (booking form, review step) ---------- */
+.promo-box { margin: 4px 0 14px; }
+.promo-box > label { display: block; margin-bottom: 6px; font-weight: 600; color: var(--navy-900); font-size: 0.95rem; }
+.promo-row { display: flex; gap: 8px; align-items: stretch; }
+.promo-row input {
+  flex: 1 1 auto; min-width: 0; height: 48px; border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 0 12px; font: inherit; text-transform: uppercase;
+  background: var(--white);
+}
+.promo-row input::placeholder { text-transform: none; }
+.promo-row input[readonly] { background: var(--cream-100); color: var(--navy-900); font-weight: 600; }
+.promo-row .btn { flex: 0 0 auto; height: 48px; padding: 0 18px; white-space: nowrap; }
+.promo-row .btn[hidden] { display: none; }
+.promo-status { margin: 6px 0 0; min-height: 0; font-size: 0.9rem; font-weight: 600; }
+.promo-status:empty { display: none; }
+.promo-status.is-ok { color: var(--success); }
+.promo-status.is-bad { color: #9b1c1c; font-weight: 500; }
+.fare-promo { margin: 2px 0 4px; font-weight: 600; color: var(--success); font-size: 0.95rem; }
+.fare-promo[hidden] { display: none; }
