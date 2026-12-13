@@ -41,6 +41,11 @@
 <body class="auth-pending">
   <a class="skip-link" href="#main">Skip to content</a>
 
+    <a class="promo-run" id="promo-run" href="#book" data-promo="PROMO75" aria-label="Holiday offer: flat ₹75 off on your bus booking. Use code PROMO75 at checkout. Tap to go to the booking form.">
+      <span class="promo-run-track" aria-hidden="true"><span class="promo-run-group"><span class="promo-run-item">🎉 Holiday offer: Flat ₹75 OFF on your bus booking. Use code <span class="promo-run-code">PROMO75</span> at checkout.</span><span class="promo-run-item">🎉 Holiday offer: Flat ₹75 OFF on your bus booking. Use code <span class="promo-run-code">PROMO75</span> at checkout.</span><span class="promo-run-item">🎉 Holiday offer: Flat ₹75 OFF on your bus booking. Use code <span class="promo-run-code">PROMO75</span> at checkout.</span><span class="promo-run-item">🎉 Holiday offer: Flat ₹75 OFF on your bus booking. Use code <span class="promo-run-code">PROMO75</span> at checkout.</span></span><span class="promo-run-group"><span class="promo-run-item">🎉 Holiday offer: Flat ₹75 OFF on your bus booking. Use code <span class="promo-run-code">PROMO75</span> at checkout.</span><span class="promo-run-item">🎉 Holiday offer: Flat ₹75 OFF on your bus booking. Use code <span class="promo-run-code">PROMO75</span> at checkout.</span><span class="promo-run-item">🎉 Holiday offer: Flat ₹75 OFF on your bus booking. Use code <span class="promo-run-code">PROMO75</span> at checkout.</span><span class="promo-run-item">🎉 Holiday offer: Flat ₹75 OFF on your bus booking. Use code <span class="promo-run-code">PROMO75</span> at checkout.</span></span></span>
+      <span class="promo-run-static" aria-hidden="true">🎉 Holiday offer: Flat ₹75 OFF on your bus booking. Use code <span class="promo-run-code">PROMO75</span> at checkout.</span>
+    </a>
+
   <div class="intro-screen" id="intro-screen" role="button" tabindex="-1" aria-label="Skip intro">
     <div class="intro-festive-snow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="intro-stage">
@@ -600,6 +605,19 @@
       }
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
       else bind();
+    })();
+  </script>
+  <script>
+    /* Promo banner: tapping it goes to the booking form and pre-fills PROMO75 in the promo box
+       (only if the box is empty and no code is applied). It never applies the code or submits anything. */
+    (function () {
+      var banner = document.getElementById("promo-run");
+      if (!banner) return;
+      banner.addEventListener("click", function () {
+        var input = document.getElementById("promo-code");
+        if (!input || input.readOnly || String(input.value || "").trim()) return;
+        input.value = banner.getAttribute("data-promo") || "PROMO75";
+      });
     })();
   </script>
   <script src="app.js"></script>

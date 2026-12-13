@@ -1906,3 +1906,95 @@ body:not(.wa-float-away):not(.auth-pending):not(.is-choosing) .panel-profile {
 .promo-status.is-bad { color: #9b1c1c; font-weight: 500; }
 .fare-promo { margin: 2px 0 4px; font-weight: 600; color: var(--success); font-size: 0.95rem; }
 .fare-promo[hidden] { display: none; }
+
+
+/* ---------- Running promo banner (above the header) ---------- */
+:root { --promo-run-h: 36px; }
+.promo-run {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 101;
+  height: var(--promo-run-h);
+  overflow: hidden;
+  background: var(--navy-950);
+  color: var(--white);
+  border-bottom: 2px solid var(--orange-500);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.promo-run:hover,
+.promo-run:focus-visible { color: var(--white); }
+.promo-run:focus-visible { outline: 3px solid var(--orange-500); outline-offset: -3px; }
+/* Header sticks just below the banner */
+body > .promo-run ~ .site-header { top: var(--promo-run-h); }
+html:has(body > .promo-run) { scroll-padding-top: calc(var(--header-h) + var(--promo-run-h) + 12px); }
+.promo-run-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: promo-run-scroll 32s linear infinite;
+  will-change: transform;
+}
+.promo-run-group {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  flex: 0 0 auto;
+}
+.promo-run-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 28px;
+  position: relative;
+}
+.promo-run-item::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--orange-500);
+}
+.promo-run-code {
+  display: inline-block;
+  padding: 3px 9px;
+  margin-left: 2px;
+  border-radius: 999px;
+  background: var(--orange-500);
+  color: var(--navy-950);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.promo-run-static {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 100%;
+  padding: 0 10px;
+  text-align: center;
+}
+.promo-run:hover .promo-run-track,
+.promo-run:focus .promo-run-track,
+.promo-run:focus-within .promo-run-track { animation-play-state: paused; }
+@keyframes promo-run-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .promo-run-track { display: none; }
+  .promo-run-static { display: flex; white-space: normal; font-size: 0.8rem; }
+  :root { --promo-run-h: 44px; }
+}
+@media (max-width: 720px) {
+  .promo-run { font-size: 0.82rem; }
+}
