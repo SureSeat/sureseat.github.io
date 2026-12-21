@@ -103,7 +103,7 @@ a:hover { color: var(--orange-600); }
   outline: 3px solid #fff;
 }
 
-/* ---------- First-load intro (v13: braking "a" + wordmark fill + Santa cap, ~2.15s) ---------- */
+/* ---------- First-load intro (v13: braking "a" + wordmark fill + Santa cap, ~3.6s cinematic pacing) ---------- */
 html.intro-playing,
 html.intro-playing body { overflow: hidden; }
 html.intro-done #intro-screen,
@@ -121,7 +121,7 @@ html:not(.intro-playing):not(.intro-done) #intro-screen {
   justify-content: center;
   background: #fff;
   cursor: pointer;
-  animation: intro-hide 0.4s ease 1.75s forwards;
+  animation: intro-hide 0.5s ease 3.1s forwards;
 }
 .intro-stage {
   position: relative;
@@ -157,11 +157,11 @@ html:not(.intro-playing):not(.intro-done) #intro-screen {
 }
 .iw-left {
   transform-origin: 100% 70%;
-  animation: iw-fill-left 2.15s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  animation: iw-fill-left 3.6s cubic-bezier(0.2, 0.8, 0.25, 1) both;
 }
 .iw-right {
   transform-origin: 0% 70%;
-  animation: iw-fill-right 2.15s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  animation: iw-fill-right 3.6s cubic-bezier(0.2, 0.8, 0.25, 1) both;
 }
 .iw-a {
   position: relative;
@@ -169,31 +169,31 @@ html:not(.intro-playing):not(.intro-done) #intro-screen {
   color: var(--orange-500);
   transform-origin: 70% 92%;
   will-change: transform, opacity;
-  animation: iw-a-drive 2.15s linear both;
+  animation: iw-a-drive 3.6s linear both;
 }
 
-/* Beat 1: the "a" races in from the left and brakes hard (0 - 0.50s) */
+/* Beat 1: the "a" races in from the left and brakes hard (0.10 - 0.85s) */
 @keyframes iw-a-drive {
-  0%      { opacity: 0; transform: translateX(calc(var(--iw-size) * -3.2)) scale(1.06, 0.96) rotate(0deg); animation-timing-function: cubic-bezier(0.1, 0.75, 0.2, 1); }
-  3%      { opacity: 1; }
-  15%     { opacity: 1; transform: translateX(calc(var(--iw-size) * 0.05)) scale(1.1, 0.9) rotate(9deg); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
-  18.5%   { transform: translateX(calc(var(--iw-size) * 0.02)) scale(0.97, 1.04) rotate(-3deg); }
-  21.5%   { transform: translateX(0) scale(1.01, 0.99) rotate(1deg); }
-  24%, 100% { opacity: 1; transform: translateX(0) scale(1, 1) rotate(0deg); }
+  0%, 2.8% { opacity: 0; transform: translateX(calc(var(--iw-size) * -3.2)) scale(1.06, 0.96) rotate(0deg); animation-timing-function: cubic-bezier(0.1, 0.75, 0.2, 1); }
+  5.5%    { opacity: 1; }
+  16.5%   { opacity: 1; transform: translateX(calc(var(--iw-size) * 0.05)) scale(1.1, 0.9) rotate(9deg); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  19.5%   { transform: translateX(calc(var(--iw-size) * 0.02)) scale(0.97, 1.04) rotate(-3deg); }
+  21.8%   { transform: translateX(0) scale(1.01, 0.99) rotate(1deg); }
+  23.6%, 100% { opacity: 1; transform: translateX(0) scale(1, 1) rotate(0deg); }
 }
 
-/* Beat 2: remaining letters fill in around the "a" (0.48 - 0.92s) */
+/* Beat 2: remaining letters fill in around the "a" (0.85 - 1.50s) */
 @keyframes iw-fill-left {
-  0%, 22%   { opacity: 0; transform: translateX(calc(var(--iw-size) * -0.22)) scale(0.96); }
-  33%       { opacity: 1; }
+  0%, 23.6% { opacity: 0; transform: translateX(calc(var(--iw-size) * -0.22)) scale(0.96); }
+  34%       { opacity: 1; }
   39%       { opacity: 1; transform: translateX(calc(var(--iw-size) * 0.012)) scale(1); }
-  43%, 100% { opacity: 1; transform: translateX(0) scale(1); }
+  41.7%, 100% { opacity: 1; transform: translateX(0) scale(1); }
 }
 @keyframes iw-fill-right {
-  0%, 22%   { opacity: 0; transform: translateX(calc(var(--iw-size) * 0.22)) scale(0.96); }
-  33%       { opacity: 1; }
+  0%, 23.6% { opacity: 0; transform: translateX(calc(var(--iw-size) * 0.22)) scale(0.96); }
+  34%       { opacity: 1; }
   39%       { opacity: 1; transform: translateX(calc(var(--iw-size) * -0.012)) scale(1); }
-  43%, 100% { opacity: 1; transform: translateX(0) scale(1); }
+  41.7%, 100% { opacity: 1; transform: translateX(0) scale(1); }
 }
 
 /* Skid / dust puff behind the "a" while it brakes */
@@ -213,19 +213,19 @@ html:not(.intro-playing):not(.intro-done) #intro-screen {
   background: #d9d4cc;
   opacity: 0;
   will-change: transform, opacity;
-  animation: iw-dust 2.15s ease-out both;
+  animation: iw-dust 3.6s ease-out both;
 }
 .iw-skid i:nth-child(1) { width: 0.16em; height: 0.16em; --dx: -0.55em; --dy: -0.05em; }
 .iw-skid i:nth-child(2) { width: 0.11em; height: 0.11em; --dx: -0.85em; --dy: -0.2em; animation-delay: 0.03s; }
 .iw-skid i:nth-child(3) { width: 0.08em; height: 0.08em; --dx: -0.62em; --dy: -0.32em; animation-delay: 0.05s; }
 @keyframes iw-dust {
-  0%, 11%  { opacity: 0; transform: translate(0, 0) scale(0.4); }
-  14%      { opacity: 0.7; transform: translate(calc(var(--dx) * 0.35), calc(var(--dy) * 0.35)) scale(0.9); }
-  24%      { opacity: 0.35; transform: translate(var(--dx), var(--dy)) scale(1.25); }
-  32%, 100% { opacity: 0; transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) * 1.2)) scale(1.45); }
+  0%, 13.5% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  16.5%     { opacity: 0.7; transform: translate(calc(var(--dx) * 0.35), calc(var(--dy) * 0.35)) scale(0.9); }
+  22%       { opacity: 0.35; transform: translate(var(--dx), var(--dy)) scale(1.25); }
+  27%, 100% { opacity: 0; transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) * 1.2)) scale(1.45); }
 }
 
-/* Beat 3: Santa cap shoots up and lands on the "a" (0.85 - 1.30s). Remove .intro-santa-cap after the season. */
+/* Beat 3: Santa cap shoots up and lands on the "a" (1.45 - 2.15s). Remove .intro-santa-cap after the season. */
 .intro-santa-cap {
   position: absolute;
   left: 50%;
@@ -236,16 +236,16 @@ html:not(.intro-playing):not(.intro-done) #intro-screen {
   pointer-events: none;
   transform-origin: 50% 100%;
   will-change: transform, opacity;
-  animation: iw-cap 2.15s linear both;
+  animation: iw-cap 3.6s linear both;
 }
 .intro-santa-cap svg { display: block; width: 100%; height: 100%; overflow: visible; }
 @keyframes iw-cap {
-  0%, 39%   { opacity: 0; transform: translate(0.05em, 0.95em) rotate(-28deg) scale(0.55); }
-  41%       { opacity: 1; transform: translate(0.04em, 0.8em) rotate(-24deg) scale(0.8); animation-timing-function: cubic-bezier(0.15, 0.7, 0.3, 1); }
-  50%       { opacity: 1; transform: translate(-0.02em, -0.34em) rotate(6deg) scale(1.04); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4); }
-  55.5%     { transform: translate(0, 0.02em) rotate(-11deg) scale(1.1, 0.86); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
-  58.5%     { transform: translate(0, -0.07em) rotate(-6deg) scale(0.97, 1.04); }
-  61%, 100% { opacity: 1; transform: translate(0, 0) rotate(-8deg) scale(1, 1); }
+  0%, 40.3% { opacity: 0; transform: translate(0.05em, 0.95em) rotate(-28deg) scale(0.55); }
+  42%       { opacity: 1; transform: translate(0.04em, 0.8em) rotate(-24deg) scale(0.8); animation-timing-function: cubic-bezier(0.15, 0.7, 0.3, 1); }
+  50.5%     { opacity: 1; transform: translate(-0.02em, -0.34em) rotate(6deg) scale(1.04); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4); }
+  55%       { transform: translate(0, 0.02em) rotate(-11deg) scale(1.1, 0.86); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  57.5%     { transform: translate(0, -0.07em) rotate(-6deg) scale(0.97, 1.04); }
+  59.7%, 100% { opacity: 1; transform: translate(0, 0) rotate(-8deg) scale(1, 1); }
 }
 
 .intro-tagline {
@@ -255,13 +255,13 @@ html:not(.intro-playing):not(.intro-done) #intro-screen {
   letter-spacing: -0.03em;
   line-height: 1;
   color: var(--ink);
-  animation: intro-tag 2.15s ease both;
+  animation: intro-tag 3.6s ease both;
 }
 .intro-tagline span { color: var(--orange-500); }
 
 @keyframes intro-tag {
-  0%, 58% { opacity: 0; transform: translateY(10px); }
-  72%, 100% { opacity: 1; transform: translateY(0); }
+  0%, 51.4% { opacity: 0; transform: translateY(10px); }
+  62.5%, 100% { opacity: 1; transform: translateY(0); }
 }
 @keyframes intro-hide {
   0% { opacity: 1; visibility: visible; }
