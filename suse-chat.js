@@ -314,7 +314,9 @@
     blk.appendChild(ghostButton("See Cabs & Tours section", function () {
       close(false);
       var t = document.getElementById("cabs");
-      if (t) { if (history.replaceState) history.replaceState(null, "", "#cabs"); t.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      if (t && document.body.classList.contains("page-cabs")) { t.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      else if (t) { if (history.replaceState) history.replaceState(null, "", "#cabs"); t.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      else { location.href = "cabs.html"; }
     }));
     body.appendChild(blk);
     moreOptions();

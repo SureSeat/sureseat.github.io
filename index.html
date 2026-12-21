@@ -3,18 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="SureSeat books intercity buses all over South India. Choose your boarding and drop points, send your request on WhatsApp, and get your ticket on WhatsApp.">
+  <meta name="description" content="SureSeat: book intercity buses across South India on WhatsApp. Cabs and tour packages are coming soon.">
   <meta name="theme-color" content="#111111">
-  <title>SureSeat — Bus tickets booked on WhatsApp</title>
+  <title>SureSeat — Bus Booking, Cabs &amp; Tour Packages</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
-  <style>.promo-run{display:block;overflow:hidden;white-space:nowrap;height:36px;line-height:36px;background:#111;color:#fff;text-decoration:none}.promo-run-static{display:none}</style>
-  <link rel="stylesheet" href="styles.css?v=11">
-  <link rel="stylesheet" href="festive.css?v=10">
-  <link rel="stylesheet" href="suse-chat.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="festive.css?v=12">
+  <link rel="stylesheet" href="suse-chat.css?v=12">
   <script>
     (function () {
       try {
@@ -38,15 +37,20 @@
       }
     };
   </script>
-  <script src="festive.js?v=10"></script>
+  <script src="festive.js?v=12"></script>
+  <script>
+    /* Legacy one-page links: send old section hashes to the new dedicated pages. */
+    (function () {
+      var h = String(location.hash || "").toLowerCase();
+      if (!h || h === "#") return;
+      var bus = ["#book", "#routes", "#why", "#how", "#profile", "#home"];
+      if (h === "#cabs") { location.replace("cabs.html" + location.search); return; }
+      if (bus.indexOf(h) !== -1) { location.replace("buses.html" + location.search + h); }
+    })();
+  </script>
 </head>
-<body class="auth-pending">
+<body class="page-hub auth-pending">
   <a class="skip-link" href="#main">Skip to content</a>
-
-    <a class="promo-run" id="promo-run" href="#book" data-promo="PROMO75" aria-label="Holiday offer: flat ₹75 off on your bus booking. Use code PROMO75 at checkout. Tap to go to the booking form.">
-      <span class="promo-run-track" aria-hidden="true"><span class="promo-run-group"><span class="promo-run-item">🎉 Holiday offer: Flat ₹75 OFF on your bus booking. Use code <span class="promo-run-code">PROMO75</span> at checkout.</span><span class="promo-run-item">🎉 Holiday offer: Flat ₹75 OFF on your bus booking. Use code <span class="promo-run-code">PROMO75</span> at checkout.</span><span class="promo-run-item">🎉 Holiday offer: Flat ₹75 OFF on your bus booking. Use code <span class="promo-run-code">PROMO75</span> at checkout.</span><span class="promo-run-item">🎉 Holiday offer: Flat ₹75 OFF on your bus booking. Use code <span class="promo-run-code">PROMO75</span> at checkout.</span></span><span class="promo-run-group"><span class="promo-run-item">🎉 Holiday offer: Flat ₹75 OFF on your bus booking. Use code <span class="promo-run-code">PROMO75</span> at checkout.</span><span class="promo-run-item">🎉 Holiday offer: Flat ₹75 OFF on your bus booking. Use code <span class="promo-run-code">PROMO75</span> at checkout.</span><span class="promo-run-item">🎉 Holiday offer: Flat ₹75 OFF on your bus booking. Use code <span class="promo-run-code">PROMO75</span> at checkout.</span><span class="promo-run-item">🎉 Holiday offer: Flat ₹75 OFF on your bus booking. Use code <span class="promo-run-code">PROMO75</span> at checkout.</span></span></span>
-      <span class="promo-run-static" aria-hidden="true">🎉 Holiday offer: Flat ₹75 OFF on your bus booking. Use code <span class="promo-run-code">PROMO75</span> at checkout.</span>
-    </a>
 
   <div class="intro-screen" id="intro-screen" role="button" tabindex="-1" aria-label="Skip intro">
     <div class="intro-festive-snow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -125,9 +129,10 @@
     </div>
   </div>
 
+
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="logo" href="#top" aria-label="SureSeat">
+      <a class="logo" href="index.html" aria-label="SureSeat">
         <img class="logo-full" src="logo.svg" width="192" height="40" alt="">
         <img class="logo-compact" src="logo-compact.svg" width="200" height="40" alt="">
       </a>
@@ -139,11 +144,10 @@
       </button>
 
       <nav class="nav" id="site-nav" aria-label="Primary">
-        <a href="#why">Why SureSeat</a>
-        <a href="#how">How it works</a>
-        <a class="nav-cabs" href="#cabs">Cabs <span class="nav-soon">Soon</span></a>
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="buses.html">Buses</a>
+        <a class="nav-cabs" href="cabs.html">Cabs <span class="nav-soon">Soon</span></a>
         <div class="auth-slot" id="auth-slot"></div>
-        <a class="nav-cta" href="#book">Book a seat</a>
       </nav>
       <div class="header-corner" id="header-corner">
         <button class="header-auth-btn" type="button" id="signin-open" hidden>Sign in</button>
@@ -153,433 +157,66 @@
     </div>
   </header>
 
-  <main id="main">
-    <section class="choice-screen" id="choice-screen" aria-labelledby="choice-title">
+  <main id="main" class="hub-main">
+    <section class="hub-hero" aria-labelledby="hub-title">
       <div class="wrap">
-        <div class="choice-card">
-          <p class="eyebrow">Intercity bus booking on WhatsApp</p>
-          <h1 id="choice-title">How would you like to continue?</h1>
-          <p class="choice-lead">Sign in to keep favourite routes, saved passengers and your booking history on any phone. Or continue as a guest to request a seat now.</p>
-          <button type="button" class="btn btn-primary" id="choice-google">
-            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.6 9.2c0-.6-.1-1.3-.2-1.9H9v3.6h4.8c-.2 1.1-.8 2-1.8 2.6v2.2h2.9c1.7-1.6 2.7-3.9 2.7-6.5z"/><path fill="#34A853" d="M9 18c2.4 0 4.5-.8 6-2.2l-2.9-2.2c-.8.5-1.8.9-3.1.9-2.4 0-4.4-1.6-5.1-3.8H.9v2.3C2.4 16.1 5.5 18 9 18z"/><path fill="#FBBC05" d="M3.9 10.7c-.2-.5-.3-1.1-.3-1.7s.1-1.2.3-1.7V5H.9C.3 6.2 0 7.6 0 9s.3 2.8.9 4l3-2.3z"/><path fill="#EA4335" d="M9 3.6c1.3 0 2.5.5 3.4 1.3L14.9 2C13.4.8 11.4 0 9 0 5.5 0 2.4 1.9.9 5l3 2.3C4.6 5.2 6.6 3.6 9 3.6z"/></svg>
-            Sign in with Google
-          </button>
-          <form id="choice-email-form" class="auth-email-form choice-email-form">
-            <label for="choice-email">Email me a login link</label>
-            <div class="auth-email-row">
-              <input id="choice-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
-              <button type="submit" class="btn btn-ghost">Send link</button>
-            </div>
-          </form>
-          <p class="auth-or"><span>or</span></p>
-          <button type="button" class="btn btn-ghost" id="choice-guest">Continue as guest</button>
-          <p class="choice-hint">You can sign in later from the menu. Guest bookings work the same way — we confirm your ticket on WhatsApp.</p>
-          <p class="auth-status" id="choice-status" role="status"></p>
-        </div>
+        <p class="eyebrow">Travel across South India</p>
+        <h1 id="hub-title">Where would you like to go?</h1>
+        <p class="hub-sub">Choose a service to get started.</p>
       </div>
     </section>
 
-    <section class="hero" id="top">
-      <div class="wrap hero-grid">
-        <div>
-          <p class="eyebrow">Intercity bus booking on WhatsApp</p>
-          <h1>Pick your trip. We book your seat.</h1>
-          <p class="hero-lead">Bus tickets across South India, booked for you on WhatsApp.</p>
-          <p class="hero-actions"><a class="btn btn-primary" href="#book">Start a booking request</a><a class="btn btn-outline" href="https://wa.me/916282255758" target="_blank" rel="noopener">Chat on WhatsApp</a></p>
-        </div>
-        <svg class="hero-art" viewBox="0 0 420 300" role="img" aria-label="Illustration of a modern coach on a night road">
-          <defs>
-            <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#122c52"/>
-              <stop offset="1" stop-color="#071525"/>
-            </linearGradient>
-          </defs>
-          <rect x="0" y="180" width="420" height="120" fill="url(#road)" rx="16"/>
-          <rect x="20" y="228" width="380" height="8" rx="4" fill="#ff6a1a" opacity="0.85"/>
-          <rect x="40" y="248" width="40" height="6" rx="3" fill="#f6f1ea" opacity="0.35"/>
-          <rect x="100" y="248" width="40" height="6" rx="3" fill="#f6f1ea" opacity="0.35"/>
-          <rect x="160" y="248" width="40" height="6" rx="3" fill="#f6f1ea" opacity="0.35"/>
-          <rect x="220" y="248" width="40" height="6" rx="3" fill="#f6f1ea" opacity="0.35"/>
-          <rect x="280" y="248" width="40" height="6" rx="3" fill="#f6f1ea" opacity="0.35"/>
-          <rect x="340" y="248" width="40" height="6" rx="3" fill="#f6f1ea" opacity="0.35"/>
-          <!-- coach body -->
-          <g transform="translate(48,86)">
-            <rect x="0" y="40" width="310" height="92" rx="22" fill="#ff6a1a"/>
-            <rect x="18" y="18" width="230" height="70" rx="18" fill="#142033"/>
-            <rect x="36" y="32" width="48" height="36" rx="8" fill="#9ec5e8"/>
-            <rect x="94" y="32" width="48" height="36" rx="8" fill="#9ec5e8"/>
-            <rect x="152" y="32" width="48" height="36" rx="8" fill="#9ec5e8"/>
-            <rect x="248" y="48" width="52" height="68" rx="14" fill="#0b1f3a"/>
-            <circle cx="26" cy="26" r="5" fill="#ffd7b0"/>
-            <circle cx="70" cy="132" r="22" fill="#0b1f3a"/>
-            <circle cx="70" cy="132" r="12" fill="#d9d2c8"/>
-            <circle cx="230" cy="132" r="22" fill="#0b1f3a"/>
-            <circle cx="230" cy="132" r="12" fill="#d9d2c8"/>
-            <rect x="18" y="98" width="24" height="8" rx="2" fill="#0b1f3a" opacity="0.35"/>
-          </g>
-        </svg>
+    <section class="hub-services" aria-label="Our services">
+      <div class="wrap hub-grid">
+        <a class="svc-card svc-bus" href="buses.html" aria-labelledby="svc-bus-title">
+          <img class="svc-bg" src="card-bus.jpg" width="900" height="675" alt="" fetchpriority="high" decoding="async">
+          <span class="svc-scrim" aria-hidden="true"></span>
+          <span class="svc-body">
+            <span class="svc-pill svc-pill-live"><span class="svc-pill-dot" aria-hidden="true"></span>Live · Flat Discounts</span>
+            <span class="svc-title" id="svc-bus-title">Bus Booking</span>
+            <span class="svc-desc">AC &amp; Non-AC Sleeper, Seater, and Volvo buses across South India.</span>
+            <span class="svc-cta svc-cta-primary">Book a Bus <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
+
+        <a class="svc-card svc-cab" href="cabs.html" aria-labelledby="svc-cab-title">
+          <img class="svc-bg" src="card-cab.jpg" width="900" height="675" alt="" fetchpriority="high" decoding="async">
+          <span class="svc-scrim" aria-hidden="true"></span>
+          <span class="svc-body">
+            <span class="svc-pill svc-pill-soon">Coming Soon</span>
+            <span class="svc-title" id="svc-cab-title">Cabs &amp; Tour Packages</span>
+            <span class="svc-desc">Pickup &amp; drop, curated tour packages, and outstation rentals.</span>
+            <span class="svc-cta svc-cta-outline">Explore &amp; Get Notified <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
       </div>
     </section>
 
-    <div class="search-band" id="book">
+    <section class="hub-trust" aria-label="Why travellers choose SureSeat">
       <div class="wrap">
-        <div class="search-card booking-card">
-          <div class="cust-tabs" id="cust-tabs" role="tablist" aria-label="Your account" hidden>
-            <button type="button" class="cust-tab is-active" role="tab" id="tab-home" aria-selected="true" aria-controls="panel-home" data-tab="home">Home</button>
-            <button type="button" class="cust-tab" role="tab" id="tab-book" aria-selected="false" aria-controls="panel-book" data-tab="book" tabindex="-1">Book</button>
-            <button type="button" class="cust-tab" role="tab" id="tab-profile" aria-selected="false" aria-controls="panel-profile" data-tab="profile" tabindex="-1">Profile</button>
-          </div>
-          <div id="panel-home" class="panel-home" role="tabpanel" aria-labelledby="tab-home" hidden>
-            <h2 id="home-title">Welcome back</h2>
-            <p class="home-lead">Choose what you’d like to do.</p>
-            <div class="home-hub">
-              <button type="button" class="hub-card" id="hub-book">
-                <strong>Book your seat now</strong>
-                <span>Tell us your trip and send the request on WhatsApp.</span>
-              </button>
-              <button type="button" class="hub-card" id="hub-profile">
-                <strong>Your profile</strong>
-                <span>Manage your details, saved passengers, routes and bookings.</span>
-              </button>
-            </div>
-          </div>
-          <div id="panel-book" role="tabpanel" aria-labelledby="tab-book" hidden>
-          <h2>Request a booking</h2>
-          <div class="auth-guest-note" id="auth-guest-note">
-            <p>Booking as guest · <button type="button" class="text-link" id="signin-open-card">Sign in</button> to save routes (optional)</p>
-          </div>
-          <div class="saved-box" id="saved-routes" hidden>
-            <p class="saved-label" id="saved-routes-label">Favourite routes</p>
-            <div class="saved-chips" id="saved-routes-list" role="list"></div>
-          </div>
-
-          <form class="booking-form" id="booking-form" action="#" method="get" novalidate>
-            <div class="wizard-progress" id="wizard-progress" role="navigation" aria-label="Booking steps">
-              <ol>
-                <li class="is-current"><button type="button" class="wizard-num" data-goto="1" aria-current="step">1</button><span class="wizard-label">Route</span></li>
-                <li><button type="button" class="wizard-num" data-goto="2">2</button><span class="wizard-label">Preferences</span></li>
-                <li><button type="button" class="wizard-num" data-goto="3">3</button><span class="wizard-label">Passengers</span></li>
-                <li><button type="button" class="wizard-num" data-goto="4">4</button><span class="wizard-label">Review</span></li>
-              </ol>
-            </div>
-
-            <div class="wizard-step" id="wizard-step-1" data-step="1">
-            <fieldset class="form-block">
-              <legend>1. Route and date</legend>
-              <div class="route-pickers">
-                <div class="route-col">
-                  <div class="field">
-                    <label for="from-city">From</label>
-                    <div class="combo">
-                      <input id="from-city" name="from" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type to search city" required aria-describedby="from-city-hint err-from" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="from-city-list">
-                      <ul class="combo-list" id="from-city-list" role="listbox" hidden></ul>
-                    </div>
-                    <span class="sr-only" id="from-city-hint">Suggestions appear after two letters. Use the arrow keys and Enter to choose a city.</span>
-                    <span class="field-error" id="err-from" role="alert"></span>
-                  </div>
-                  <div class="field">
-                    <label for="from-stop">Boarding point</label>
-                    <div class="combo">
-                      <input id="from-stop" name="boarding" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Choose city first" required disabled maxlength="80" aria-describedby="err-boarding" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="from-stop-list">
-                      <ul class="combo-list" id="from-stop-list" role="listbox" hidden></ul>
-                    </div>
-                    <span class="field-error" id="err-boarding" role="alert"></span>
-                  </div>
-                </div>
-                <button class="swap-btn" type="button" id="swap-cities" aria-label="Swap from and to cities">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 8h13M17 4l3 4-3 4M17 16H4M7 20l-3-4 3-4"/></svg>
-                </button>
-                <div class="route-col">
-                  <div class="field">
-                    <label for="to-city">To</label>
-                    <div class="combo">
-                      <input id="to-city" name="to" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type to search city" required aria-describedby="to-city-hint err-to" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="to-city-list">
-                      <ul class="combo-list" id="to-city-list" role="listbox" hidden></ul>
-                    </div>
-                    <span class="sr-only" id="to-city-hint">Suggestions appear after two letters. Use the arrow keys and Enter to choose a city.</span>
-                    <span class="field-error" id="err-to" role="alert"></span>
-                  </div>
-                  <div class="field">
-                    <label for="to-stop">Drop point</label>
-                    <div class="combo">
-                      <input id="to-stop" name="drop" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Choose city first" required disabled maxlength="80" aria-describedby="err-drop" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="to-stop-list">
-                      <ul class="combo-list" id="to-stop-list" role="listbox" hidden></ul>
-                    </div>
-                    <span class="field-error" id="err-drop" role="alert"></span>
-                  </div>
-                </div>
-              </div>
-              <p class="hint">Boarding and drop points are common stops. Operators sometimes change the exact pick-up spot — we confirm it for your bus. Not listed? Type your own point.</p>
-              <div class="field date-field">
-                <label for="travel-date">Travel date</label>
-                <input id="travel-date" name="date" type="date" required aria-describedby="err-date">
-                <span class="field-error" id="err-date" role="alert"></span>
-              </div>
-            </fieldset>
-            </div>
-
-            <div class="wizard-step" id="wizard-step-2" data-step="2" hidden>
-            <fieldset class="form-block">
-              <legend>2. Seat and bus preferences</legend>
-              <div class="grid grid-3">
-                <div class="field">
-                  <label for="time-pref">Preferred departure</label>
-                  <select id="time-pref" name="time">
-                    <option value="Any">Any time</option>
-                    <option value="Morning">Morning (5 AM – 12 PM)</option>
-                    <option value="Afternoon">Afternoon (12 – 5 PM)</option>
-                    <option value="Evening">Evening (5 – 9 PM)</option>
-                    <option value="Night">Night (after 9 PM)</option>
-                    <option value="__specific">Specific time…</option>
-                  </select>
-                  <input class="other-input" id="time-specific" type="time" hidden aria-label="Specific departure time">
-                </div>
-                <div class="field">
-                  <label for="bus-type">Bus type</label>
-                  <select id="bus-type" name="bustype">
-                    <option>Any</option>
-                    <option>AC Sleeper</option>
-                    <option>Non-AC Sleeper</option>
-                    <option>AC Seater</option>
-                    <option>Volvo/Multi-axle</option>
-                    <option>KSRTC</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="pax">Number of passengers</label>
-                  <select id="pax" name="pax" required aria-describedby="err-pax"></select>
-                  <span class="field-error" id="err-pax" role="alert"></span>
-                </div>
-              </div>
-              <div class="field">
-                <label for="operator">Preferred bus / operator <span class="opt">(optional)</span></label>
-                <input id="operator" name="operator" type="text" maxlength="60" placeholder="e.g. Kallada, SRS, KSRTC — or leave blank">
-              </div>
-              <p class="pref-title" id="pref-label">Seat preference <span class="pref-flag">Preference only - final seat confirmed by us</span></p>
-              <div class="chips" id="pref-chips" role="group" aria-labelledby="pref-label"></div>
-            </fieldset>
-            </div>
-
-            <div class="wizard-step" id="wizard-step-3" data-step="3" hidden>
-            <fieldset class="form-block">
-              <legend>3. Passenger details</legend>
-              <div class="saved-box" id="saved-passengers" hidden>
-                <p class="saved-label">Saved passengers</p>
-                <div class="saved-chips" id="saved-passengers-list" role="list"></div>
-              </div>
-              <div id="passengers" class="passengers"></div>
-              <div class="field phone-field">
-                <label for="phone">Your phone number <span class="opt">(WhatsApp preferred)</span></label>
-                <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 98765 43210" required aria-describedby="err-phone">
-                <span class="field-error" id="err-phone" role="alert"></span>
-              </div>
-            </fieldset>
-            </div>
-
-            <div class="wizard-step" id="wizard-step-4" data-step="4" hidden>
-            <fieldset class="form-block">
-              <legend>4. Review your request</legend>
-              <div id="booking-review" class="booking-review"></div>
-            </fieldset>
-            <div class="account-actions" id="account-actions" hidden>
-              <button type="button" class="btn btn-ghost" id="save-route-btn">Save this route</button>
-              <button type="button" class="btn btn-ghost" id="save-passengers-btn">Save these passengers</button>
-              <span class="save-status" id="save-status" role="status"></span>
-            </div>
-            <div class="promo-box" id="promo-box">
-              <label for="promo-code">Promo code <span class="opt">(optional)</span></label>
-              <div class="promo-row">
-                <input id="promo-code" name="promo" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. PROMO75" aria-describedby="promo-status">
-                <button type="button" class="btn btn-ghost" id="promo-apply">Apply</button>
-                <button type="button" class="btn btn-ghost" id="promo-remove" hidden>Remove</button>
-              </div>
-              <p class="promo-status" id="promo-status" role="status" aria-live="polite"></p>
-            </div>
-            <div class="submit-row">
-              <button class="btn btn-whatsapp" type="submit" id="book-btn">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
-                Book on WhatsApp
-              </button>
-              <p class="hint">Nothing is booked or charged until we confirm with you.</p>
-            </div>
-            </div>
-
-            <aside class="route-insight" id="route-insight" hidden>
-              <p class="insight-kicker">Usual timings and fares</p>
-              <p class="insight-lead" id="insight-lead"></p>
-              <ul class="insight-fares" id="insight-fares"></ul>
-              <p class="insight-note">Indicative only. Timings, fares and seats change daily; we confirm on WhatsApp.</p>
-            </aside>
-            <div class="fare-estimate" id="fare-estimate" hidden role="status" aria-live="polite">
-              <p class="fare-line" id="fare-line"></p>
-              <p class="fare-promo" id="fare-promo" hidden></p>
-              <p class="fare-note">Approximate; final price confirmed with you.</p>
-            </div>
-            <p class="form-error" id="form-error" role="alert"></p>
-            <div class="wizard-nav" id="wizard-nav">
-              <button type="button" class="btn btn-ghost" id="wizard-back" hidden>Back</button>
-              <button type="button" class="btn btn-primary" id="wizard-next">Next</button>
-            </div>
-          </form>
-
-          <div class="booking-done" id="booking-done" hidden>
-            <h2 id="done-title">Request sent on WhatsApp</h2>
-            <p class="done-ref" id="done-ref" hidden>Booking reference: <strong id="done-ref-code"></strong></p>
-            <div id="done-summary" class="booking-review"></div>
-            <p class="done-note">We’ll confirm availability and send your ticket on WhatsApp.</p>
-            <p class="done-open-again"><a id="wa-fallback" href="#" target="_blank" rel="noopener">WhatsApp didn’t open? Open again</a></p>
-            <div class="done-actions">
-              <button type="button" class="btn btn-primary" id="done-another">Make another booking</button>
-              <button type="button" class="btn btn-ghost" id="done-home" hidden>Back to home</button>
-            </div>
-            <pre class="msg-preview" id="msg-preview" hidden></pre>
-          </div>
-          </div>
-          <div id="panel-profile" class="panel-profile" role="tabpanel" aria-labelledby="tab-profile" hidden></div>
-        </div>
-      </div>
-    </div>
-
-    <section class="block features" id="why">
-      <div class="wrap">
-        <p class="section-kicker">Why SureSeat</p>
-        <h2 class="section-title">Booking made simple, with a real person</h2>
-        <p class="section-lead">No app to install and no long forms to hunt through. Tell us what you need once, and we handle the rest on WhatsApp.</p>
-        <div class="feature-grid">
-          <article class="feature">
-            <div class="feature-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-            </div>
-            <h3>Your exact stops</h3>
-            <p>Choose from familiar boarding and drop points in each city, such as Silk Board, Madiwala or Thaliparamba Bus Stand, so we book the right one.</p>
-          </article>
-          <article class="feature">
-            <div class="feature-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="14" rx="3"/><path d="M8 18v2M16 18v2M5 11h14"/></svg>
-            </div>
-            <h3>Seat preferences</h3>
-            <p>Ask for window, lower berth, upper berth, front, back or seats together. We pick the closest match among the seats that are actually free.</p>
-          </article>
-          <article class="feature">
-            <div class="feature-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
-            </div>
-            <h3>Everything on WhatsApp</h3>
-            <p>Send your request, get options and confirmation, and receive your ticket in the same chat. No separate login or app.</p>
-          </article>
-          <article class="feature">
-            <div class="feature-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-6 7-6s7 2.1 7 6"/></svg>
-            </div>
-            <h3>A person, not a bot</h3>
-            <p>Your request goes straight to us. If your preferred bus is full, we suggest the nearest alternative before booking anything.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="block cabs" id="cabs" aria-labelledby="cabs-title">
-      <div class="wrap">
-        <p class="cabs-status"><span class="cabs-status-dot" aria-hidden="true"></span>Hang tight · Coming soon</p>
-        <h2 class="section-title" id="cabs-title">Cabs &amp; Tour Packages</h2>
-        <p class="section-lead">We're finalizing our verified driver network and curated itineraries across Kerala &amp; South India. Launching soon on SureSeat.</p>
-        <div class="cabs-grid">
-          <article class="cab-card">
-            <span class="cab-soon">Coming Soon</span>
-            <div class="feature-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M5 17v2M19 17v2"/><circle cx="7" cy="14" r="1"/><circle cx="17" cy="14" r="1"/></svg>
-            </div>
-            <h3>Pickup &amp; Drop</h3>
-            <p>Airport, railway station, and point-to-point city transfers with transparent pricing.</p>
-          </article>
-          <article class="cab-card">
-            <span class="cab-soon">Coming Soon</span>
-            <div class="feature-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/><path d="M3 21h18"/></svg>
-            </div>
-            <h3>Tour Packages</h3>
-            <p>Curated weekend getaways and family itineraries across Kerala &amp; South India.</p>
-          </article>
-          <article class="cab-card">
-            <span class="cab-soon">Coming Soon</span>
-            <div class="feature-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l2.5 2.5M14 9l2 2"/></svg>
-            </div>
-            <h3>Outstation &amp; Rentals</h3>
-            <p>Chauffeur-driven sedans, SUVs, and tempo travellers for group and outstation trips.</p>
-          </article>
-        </div>
-        <div class="cabs-lead">
-          <div class="cabs-lead-text">
-            <img class="cabs-lead-avatar" src="suse-avatar.jpg" width="48" height="48" alt="" loading="lazy">
-            <p>Need a cab sooner? Tell us your route and date—we'll check availability for you.</p>
-          </div>
-          <a class="btn btn-primary cabs-lead-btn" id="cabs-early-access" href="https://wa.me/916282255758?text=Hi%20SureSeat%2C%20I%27m%20interested%20in%20a%20cab%20or%20tour%20package." target="_blank" rel="noopener">Request Early Access on WhatsApp</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="block steps-band" id="how">
-      <div class="wrap">
-        <p class="section-kicker">How it works</p>
-        <h2 class="section-title">Three steps to your ticket</h2>
-        <p class="section-lead">Takes about a minute. You only pay once we have confirmed your seat with you on WhatsApp.</p>
-        <div class="steps">
-          <article class="step">
-            <div class="step-num" aria-hidden="true">1</div>
-            <h3>Tell us your trip</h3>
-            <p>Pick your cities, boarding and drop points, date, preferred time, bus type and seat preference.</p>
-          </article>
-          <article class="step">
-            <div class="step-num" aria-hidden="true">2</div>
-            <h3>Send it on WhatsApp</h3>
-            <p>Tap <strong>Book on WhatsApp</strong>. A clean, ready-made message opens in your chat with us — just press send.</p>
-          </article>
-          <article class="step">
-            <div class="step-num" aria-hidden="true">3</div>
-            <h3>Get your ticket</h3>
-            <p>We check live availability, confirm your seat and fare with you, then send your ticket on WhatsApp.</p>
-          </article>
-        </div>
+        <ul class="trust-strip">
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Guaranteed Flat Discounts</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3z"/></svg>Verified Operators</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Direct WhatsApp Support</li>
+        </ul>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer hub-footer">
     <div class="wrap">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <a class="logo" href="#top" aria-label="SureSeat">
-        <img class="logo-full" src="logo.svg" width="192" height="40" alt="">
-        <img class="logo-compact" src="logo-compact.svg" width="200" height="40" alt="">
-      </a>
-          <p>SureSeat books intercity bus tickets for travellers all over South India. Request on the site, confirm and receive your ticket on WhatsApp.</p>
-        </div>
-        <div>
-          <h2>Explore</h2>
-          <ul>
-            <li><a href="#book">Book a seat</a></li>
-            <li><a href="#why">Why SureSeat</a></li>
-            <li><a href="#how">How it works</a></li>
-            <li><a href="#cabs">Cabs &amp; Tours (Soon)</a></li>
-          </ul>
-        </div>
-        <div class="footer-contact">
-          <h2>Contact</h2>
-          <a class="btn-whatsapp" id="contact-whatsapp" href="https://wa.me/916282255758" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
-            <span>Chat on WhatsApp</span>
-          </a>
-        </div>
-      </div>
-      <div class="legal">
+      <div class="hub-footer-row">
         <p>© 2026 SureSeat. All rights reserved.</p>
-        <p>Seat availability, fares and boarding points are confirmed with you on WhatsApp before booking.</p>
+        <nav class="hub-footer-links" aria-label="Footer">
+          <a href="buses.html">Bus Booking</a>
+          <a href="cabs.html">Cabs &amp; Tours (Soon)</a>
+          <a href="https://wa.me/916282255758" target="_blank" rel="noopener">WhatsApp Support</a>
+        </nav>
       </div>
     </div>
   </footer>
 
-  <script src="suse-chat.js?v=11" defer></script>
+  <script src="suse-chat.js?v=12" defer></script>
 
   <div class="auth-modal" id="auth-modal" hidden>
     <div class="auth-modal-backdrop" data-close="true"></div>
@@ -605,6 +242,7 @@
       <p class="auth-status" id="auth-status" role="status"></p>
     </div>
   </div>
+
 
   <script>
     (function () {
@@ -650,24 +288,20 @@
     })();
   </script>
   <script>
-    /* Promo banner: tapping it goes to the booking form and pre-fills PROMO75 in the promo box
-       (only if the box is empty and no code is applied). It never applies the code or submits anything. */
+    /* Mobile menu (hub pages don't load the booking-form script). */
     (function () {
-      var banner = document.getElementById("promo-run");
-      if (!banner) return;
-      banner.addEventListener("click", function () {
-        var input = document.getElementById("promo-code");
-        if (!input || input.readOnly || String(input.value || "").trim()) return;
-        input.value = banner.getAttribute("data-promo") || "PROMO75";
+      var t = document.querySelector(".menu-toggle"), nav = document.getElementById("site-nav");
+      if (!t || !nav) return;
+      function close() { nav.classList.remove("is-open"); t.setAttribute("aria-expanded", "false"); t.setAttribute("aria-label", "Open menu"); }
+      t.addEventListener("click", function () {
+        var open = nav.classList.toggle("is-open");
+        t.setAttribute("aria-expanded", open ? "true" : "false");
+        t.setAttribute("aria-label", open ? "Close menu" : "Open menu");
       });
+      nav.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", close); });
     })();
   </script>
-  <script src="app.js?v=10"></script>
-  <script type="module" src="insights.js?v=10"></script>
-
-  <script type="module" src="bookings.js?v=10"></script>
-  <script type="module" src="promo.js?v=10"></script>
-  <script type="module" src="auth.js?v=10"></script>
-  <script type="module" src="analytics.js?v=10"></script>
+  <script type="module" src="auth.js?v=12"></script>
+  <script type="module" src="analytics.js?v=12"></script>
 </body>
 </html>

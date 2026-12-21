@@ -167,9 +167,16 @@ function trackEvent(name, params) {
 function setGuestChosen() {
   try { sessionStorage.setItem(GUEST_KEY, "1"); } catch (e) { /* private mode */ }
 }
+// v12: Home hub and Cabs pages have no booking form or first-visit choice screen,
+// so they are never gated — the page shows straight away and Sign in opens the modal.
+const HUB_PAGE = document.body.classList.contains("page-hub");
 function setGate(mode) {
   document.body.classList.remove("auth-pending", "is-choosing", "is-ready");
   document.body.classList.add(mode === "choice" ? "is-choosing" : mode === "pending" ? "auth-pending" : "is-ready");
+  if (HUB_PAGE && mode !== "ready") {
+    document.body.classList.remove("auth-pending", "is-choosing");
+    document.body.classList.add("is-ready");
+  }
   const screen = $("choice-screen");
   if (screen) screen.hidden = mode !== "choice";
   syncAdminLink();
@@ -286,7 +293,7 @@ function renderAuthSlot() {
   if (currentUser) {
     const label = (profile.displayName || currentUser.displayName || currentUser.email || "Signed in");
     slot.innerHTML =
-      '<a class="nav-profile" href="#profile" id="nav-profile">Profile</a>' +
+      '<a class="nav-profile" href="' + (HUB_PAGE ? "buses.html#profile" : "#profile") + '" id="nav-profile">Profile</a>' +
       '<span class="auth-user-name" title="' + esc(currentUser.email || "") + '">' + esc(label) + '</span>';
   } else {
     slot.innerHTML = "";
@@ -664,6 +671,12 @@ function onDocClick(e) {
     e.preventDefault();
     const api = formApi();
     if (api && api.closeNav) api.closeNav();
+    if (HUB_PAGE) {
+      setGuestChosen();
+      enterSite();
+      openModal();
+      return;
+    }
     if (!currentUser && !guestChosen()) {
       showChoice();
       const btn = $("choice-google");
@@ -677,6 +690,7 @@ function onDocClick(e) {
   const apiNav = formApi();
   if (e.target.closest("#hub-book")) { showTab("book"); scrollToBook(); return; }
   if (e.target.closest("#hub-profile") || e.target.closest("#nav-profile")) {
+    if (HUB_PAGE) return; // follow the link to buses.html#profile
     e.preventDefault();
     if (apiNav && apiNav.closeNav) apiNav.closeNav();
     showTab("profile");
