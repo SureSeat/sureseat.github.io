@@ -145,3 +145,28 @@ html.festive-static .intro-festive-greet {
   animation: none;
   opacity: 1;
 }
+
+/* ----- v15: Santa cap on the "a" of every header/footer SureSeat wordmark (season only) ----- */
+.logo-wordmark .lw-a {
+  position: relative;
+  display: inline-block;
+}
+.logo-santa-cap {
+  position: absolute;
+  left: 50%;
+  bottom: 0.565em;
+  width: 0.86em;
+  height: 0.693em;
+  margin-left: -0.53em;
+  transform: rotate(-8deg);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.logo-santa-cap svg { display: block; width: 100%; height: 100%; overflow: visible; }
+html:not(.festive) .logo-santa-cap { display: none !important; }
+.lw-a { position: relative; display: inline-block; }
+.foot-a .logo-santa-cap { bottom: 0.6em; }
+.logo.logo-wordmark,
+.logo-wordmark .lw-seat,
+.site-header,
+.site-header .header-inner { overflow: visible; }
