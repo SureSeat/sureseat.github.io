@@ -1998,3 +1998,128 @@ html:has(body > .promo-run) { scroll-padding-top: calc(var(--header-h) + var(--p
 @media (max-width: 720px) {
   .promo-run { font-size: 0.82rem; }
 }
+
+/* ---------- v11: Cabs & Tours (coming soon) + nav pill ---------- */
+.nav a.nav-cabs { display: inline-flex; align-items: center; gap: 6px; }
+.nav-soon {
+  display: inline-block;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: var(--orange-100);
+  color: var(--orange-600);
+  border: 1px solid #ffd9c2;
+}
+
+.cabs { background: var(--white); }
+.cabs-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--navy-900);
+  color: var(--white);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.cabs-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--orange-500);
+  box-shadow: 0 0 0 3px rgba(255, 106, 26, 0.25);
+}
+.cabs .section-lead { margin-bottom: 32px; }
+
+.cabs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.cab-card {
+  position: relative;
+  background: var(--cream-50);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 24px 22px 26px;
+}
+.cab-soon {
+  position: absolute;
+  top: 22px;
+  right: 18px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.cab-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.08rem;
+  letter-spacing: -0.02em;
+  color: var(--navy-900);
+}
+.cab-card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+.cabs-lead {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--orange-100);
+  border: 1px solid #ffd9c2;
+}
+.cabs-lead-text { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.cabs-lead-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--white);
+  box-shadow: var(--shadow-sm);
+}
+.cabs-lead-text p { margin: 0; font-weight: 600; color: var(--navy-900); font-size: 1rem; }
+.cabs-lead-btn { flex-shrink: 0; }
+
+@media (max-width: 960px) {
+  .cabs-grid { grid-template-columns: 1fr; }
+  .cabs-lead { flex-direction: column; align-items: stretch; }
+  .cabs-lead-btn { width: 100%; text-align: center; white-space: normal; }
+}
+@media (max-width: 720px) {
+  .cabs .section-lead { margin-bottom: 24px; }
+  .cab-card { padding: 20px 18px 22px; }
+  .cab-soon { top: 20px; right: 16px; }
+  .cabs-lead { padding: 16px; }
+  .nav a.nav-cabs { justify-content: flex-start; }
+}
+
+/* v11: keep desktop nav labels on one line now that Cabs is added */
+@media (min-width: 721px) {
+  .nav a { white-space: nowrap; }
+  .nav a.nav-cabs { flex-shrink: 0; }
+}
+@media (min-width: 721px) and (max-width: 900px) {
+  .nav { gap: 0; }
+  .nav a { padding: 8px 9px; font-size: 0.88rem; }
+  .nav-cta { margin-left: 6px; padding: 9px 13px !important; }
+}
+@media (min-width: 721px) and (max-width: 820px) {
+  .site-header .logo-full { width: 144px; height: auto; }
+}
