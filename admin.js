@@ -4,7 +4,7 @@ import { auth, db, OWNER_EMAIL, friendlyError, signInGoogle, sendLoginLink, comp
 import { getRedirectResult, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query,
-  serverTimestamp, setDoc, writeBatch
+  serverTimestamp, setDoc, updateDoc, writeBatch
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const LOAD_LIMIT = 500;
@@ -773,9 +773,270 @@ function bindPromos() {
   $("promo-list").addEventListener("click", onPromoListClick);
 }
 
+/* ---------- cab partners (cabPartners/{id}) ----------
+   Registrations from cab-partners.html. Rules: only admins may read, update or delete.
+   Reads are on demand (tab open + Refresh), like the other admin tabs. */
+const CP_STATUSES = ["pending", "approved", "rejected"];
+const CP_TYPE_LABELS = { Hatchback: "Hatchback", Sedan: "Sedan", MUV: "MUV", LCV: "LCV" };
+let partners = [];
+let cpLoaded = false;
+let cpLoading = false;
+let cpStatusFilter = "";
+const cpMsgs = {};   // id -> { text, kind }
+const cpBusy = {};   // id -> true while a write is in flight
+function cpMsgsReset() { Object.keys(cpMsgs).forEach(function (k) { delete cpMsgs[k]; }); }
+
+function cpStatus(p) { return CP_STATUSES.indexOf(p.status) !== -1 ? p.status : "pending"; }
+function cpVehicles(p) { return Array.isArray(p.vehicles) ? p.vehicles.filter(function (v) { return v && typeof v === "object"; }) : []; }
+function cpDigits(p) {
+  let d = String(p.contact || "").replace(/\D/g, "");
+  if (d.length === 12 && d.indexOf("91") === 0) d = d.slice(2);
+  if (d.length === 11 && d.indexOf("0") === 0) d = d.slice(1);
+  return d;
+}
+function cpPhoneText(p) {
+  const d = cpDigits(p);
+  return d.length === 10 ? "+91 " + d.slice(0, 5) + " " + d.slice(5) : String(p.contact || "—");
+}
+function cpAmount(v) {
+  if (v === null || v === undefined || v === "") return "—";
+  const n = Number(v);
+  if (typeof v !== "number" && (typeof v !== "string" || !/^\s*\d+(\.\d+)?\s*$/.test(v))) return String(v);
+  return isFinite(n) ? "\u20b9" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 }) : String(v);
+}
+function cpDayPackage(v) {
+  const s = String(v == null ? "" : v).trim();
+  if (!s) return "—";
+  return /^\d+(\.\d+)?$/.test(s) ? "\u20b9" + Number(s).toLocaleString("en-IN") : s;
+}
+function cpCreatedMs(p) { const d = created(p); return d ? d.getTime() : 0; }
+function fmtIST(p) {
+  const d = created(p);
+  if (!d) return "—";
+  return d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) + " IST";
+}
+function cpTypeLabel(t) { return CP_TYPE_LABELS[t] || String(t || "Vehicle"); }
+function cpCompact(s) { return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+
+async function loadPartners() {
+  if (!$("cp-list") || cpLoading) return;
+  cpLoading = true;
+  setText($("cp-error"), "");
+  if (!cpLoaded) setText($("cp-summary"), "Loading…");
+  const btn = $("cp-refresh");
+  if (btn) btn.disabled = true;
+  try {
+    const snap = await getDocs(collection(db, "cabPartners"));
+    partners = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+    partners.sort(function (a, b) { return cpCreatedMs(b) - cpCreatedMs(a); });
+    cpLoaded = true;
+  } catch (err) {
+    partners = [];
+    cpLoaded = false;
+    setText($("cp-error"), "Couldn’t load cab partners: " + friendlyError(err) + " Tap Refresh to try again.");
+  }
+  cpLoading = false;
+  if (btn) btn.disabled = false;
+  renderPartners();
+}
+
+function cpFiltered() {
+  const q = $("cp-q").value.trim().toLowerCase();
+  const qDigits = q.replace(/\D/g, "");
+  const qCompact = cpCompact(q);
+  const type = $("cp-type").value;
+  return partners.filter(function (p) {
+    if (cpStatusFilter && cpStatus(p) !== cpStatusFilter) return false;
+    const vs = cpVehicles(p);
+    if (type) {
+      const types = Array.isArray(p.vehicleTypes) ? p.vehicleTypes : [];
+      if (types.indexOf(type) === -1 && !vs.some(function (v) { return v.type === type; })) return false;
+    }
+    if (q) {
+      const hay = [p.partnerName, p.place, p.contact, cpDigits(p)].concat(vs.map(function (v) { return v.vehicleNumber; })).join(" ").toLowerCase();
+      const phoneHit = qDigits.length >= 3 && cpDigits(p).indexOf(qDigits) !== -1;
+      const vehHit = qCompact.length >= 2 && vs.some(function (v) { return cpCompact(v.vehicleNumber).indexOf(qCompact) !== -1; });
+      if (hay.indexOf(q) === -1 && !phoneHit && !vehHit) return false;
+    }
+    return true;
+  });
+}
+
+function cpVehicleHtml(v) {
+  const notes = String(v.rateNotes || "").trim();
+  return '<div class="cp-vehicle">' +
+    '<div class="cp-vehicle-head"><span class="cp-vtype">' + esc(cpTypeLabel(v.type)) + '</span><span class="cp-vnum">' + esc(v.vehicleNumber || "—") + '</span></div>' +
+    '<dl class="cp-vrates">' +
+      '<div><dt>Outstation</dt><dd>' + esc(cpAmount(v.ratePerKm) === "—" ? "—" : cpAmount(v.ratePerKm) + "/km") + '</dd></div>' +
+      '<div><dt>Day package</dt><dd>' + esc(cpDayPackage(v.dayPackage)) + '</dd></div>' +
+      '<div><dt>Driver bata</dt><dd>' + esc(cpAmount(v.driverBata)) + '</dd></div>' +
+    '</dl>' +
+    (notes ? '<p class="cp-vnotes"><b>Notes:</b> ' + esc(notes) + '</p>' : "") +
+  '</div>';
+}
+
+function cpCardHtml(p) {
+  const st = cpStatus(p);
+  const vs = cpVehicles(p);
+  const d = cpDigits(p);
+  const busy = cpBusy[p.id] ? " disabled" : "";
+  const msg = cpMsgs[p.id];
+  const label = st.charAt(0).toUpperCase() + st.slice(1);
+  const contact = d.length === 10
+    ? '<a class="cp-contact-btn" href="tel:+91' + esc(d) + '" aria-label="Call ' + esc(p.partnerName || "partner") + '">Call</a>' +
+      '<a class="cp-contact-btn cp-wa" href="https://wa.me/91' + esc(d) + '" target="_blank" rel="noopener" aria-label="WhatsApp ' + esc(p.partnerName || "partner") + '">WhatsApp</a>'
+    : "";
+  const actions = [];
+  if (st !== "approved") actions.push('<button type="button" class="cp-approve" data-cp-act="approved"' + busy + '>Approve</button>');
+  if (st !== "rejected") actions.push('<button type="button" class="cp-reject" data-cp-act="rejected"' + busy + '>Reject</button>');
+  if (st !== "pending") actions.push('<button type="button" data-cp-act="pending"' + busy + '>Set pending</button>');
+  actions.push('<button type="button" class="cp-del" data-cp-act="delete"' + busy + '>Delete</button>');
+  return '<li class="cp-card is-' + st + (cpBusy[p.id] ? " is-busy" : "") + '" data-cp-id="' + esc(p.id) + '">' +
+    '<div class="cp-card-top"><div class="cp-id">' +
+      '<h3 class="cp-name">' + esc(p.partnerName || "Unnamed partner") + '</h3>' +
+      '<p class="cp-meta">' + esc(p.place || "Place not given") + ' · ' + esc(vs.length) + (vs.length === 1 ? " vehicle" : " vehicles") + ' · ' + esc(fmtIST(p)) + '</p>' +
+    '</div><span class="cp-status ' + st + '">' + label + '</span></div>' +
+    '<div class="cp-contact"><span class="cp-phone">' + esc(cpPhoneText(p)) + '</span>' + contact + '</div>' +
+    '<div class="cp-vehicles">' + (vs.length ? vs.map(cpVehicleHtml).join("") : '<p class="cp-vnotes">No vehicles listed.</p>') + '</div>' +
+    '<div class="cp-actions">' + actions.join("") +
+      '<span class="cp-msg' + (msg ? " " + msg.kind : "") + '" role="status">' + esc(msg ? msg.text : "") + '</span>' +
+    '</div>' +
+  '</li>';
+}
+
+function renderPartners() {
+  const list = $("cp-list");
+  if (!list) return;
+  const counts = { pending: 0, approved: 0, rejected: 0 };
+  let vehicles = 0;
+  partners.forEach(function (p) { counts[cpStatus(p)]++; vehicles += cpVehicles(p).length; });
+  setText($("cp-stat-total"), String(partners.length));
+  setText($("cp-stat-pending"), String(counts.pending));
+  setText($("cp-stat-approved"), String(counts.approved));
+  setText($("cp-stat-vehicles"), String(vehicles));
+  const badge = $("cp-tab-count");
+  if (badge) {
+    badge.hidden = !cpLoaded || partners.length === 0;
+    badge.textContent = counts.pending ? String(counts.pending) : String(partners.length);
+    badge.classList.toggle("is-total", !counts.pending);
+    badge.title = counts.pending ? counts.pending + " pending" : partners.length + " partners";
+  }
+  document.querySelectorAll("[data-cp-pill-count]").forEach(function (el) {
+    const k = el.getAttribute("data-cp-pill-count");
+    el.textContent = cpLoaded ? "(" + (k === "all" ? partners.length : counts[k]) + ")" : "";
+  });
+
+  const shown = cpFiltered();
+  const keepScroll = window.scrollY;
+  list.innerHTML = shown.map(cpCardHtml).join("");
+  window.scrollTo(0, keepScroll);
+
+  const err = $("cp-error").textContent;
+  const empty = $("cp-empty");
+  if (!cpLoaded) {
+    setText($("cp-summary"), err ? "" : "Loading…");
+    empty.hidden = !err;
+    setText($("cp-empty-title"), "Couldn’t load cab partners");
+    setText($("cp-empty-text"), "Check your connection, then tap Refresh.");
+  } else if (!partners.length) {
+    setText($("cp-summary"), "0 partners");
+    empty.hidden = false;
+    setText($("cp-empty-title"), "No cab partners yet");
+    setText($("cp-empty-text"), "New registrations from the Cab Partner page will appear here.");
+  } else if (!shown.length) {
+    setText($("cp-summary"), "No partners match these filters.");
+    empty.hidden = false;
+    setText($("cp-empty-title"), "No matching partners");
+    setText($("cp-empty-text"), "Try a different search, status or vehicle type.");
+  } else {
+    empty.hidden = true;
+    setText($("cp-summary"), "Showing " + shown.length + " of " + partners.length + (partners.length === 1 ? " partner" : " partners"));
+  }
+}
+
+async function cpSetStatus(id, status) {
+  const p = partners.filter(function (x) { return x.id === id; })[0];
+  if (!p || cpBusy[id] || CP_STATUSES.indexOf(status) === -1) return;
+  cpBusy[id] = true;
+  cpMsgs[id] = { text: "Saving…", kind: "" };
+  renderPartners();
+  try {
+    await updateDoc(doc(db, "cabPartners", id), { status: status, adminUpdatedAt: serverTimestamp(), adminUpdatedBy: myEmail });
+    p.status = status;
+    cpMsgs[id] = { text: status === "approved" ? "Approved ✓" : status === "rejected" ? "Rejected ✓" : "Moved back to pending ✓", kind: "ok" };
+  } catch (err) {
+    cpMsgs[id] = { text: "Couldn’t update: " + friendlyError(err), kind: "err" };
+  }
+  delete cpBusy[id];
+  renderPartners();
+}
+
+async function cpDelete(id, btn) {
+  const p = partners.filter(function (x) { return x.id === id; })[0];
+  if (!p || cpBusy[id]) return;
+  const key = "cp" + id;
+  if (!armed[key]) {
+    btn.textContent = "Tap again to delete";
+    btn.classList.add("is-armed");
+    armed[key] = window.setTimeout(function () {
+      delete armed[key];
+      if (btn.isConnected) { btn.textContent = "Delete"; btn.classList.remove("is-armed"); }
+    }, 4000);
+    return;
+  }
+  window.clearTimeout(armed[key]); delete armed[key];
+  const who = (p.partnerName || "this partner") + (cpDigits(p) ? " (" + cpPhoneText(p) + ")" : "");
+  if (!window.confirm("Delete the registration from " + who + "? This cannot be undone.")) {
+    btn.textContent = "Delete"; btn.classList.remove("is-armed");
+    return;
+  }
+  cpBusy[id] = true;
+  cpMsgs[id] = { text: "Deleting…", kind: "" };
+  renderPartners();
+  try {
+    await deleteDoc(doc(db, "cabPartners", id));
+    partners = partners.filter(function (x) { return x.id !== id; });
+    delete cpMsgs[id];
+  } catch (err) {
+    cpMsgs[id] = { text: "Couldn’t delete: " + friendlyError(err), kind: "err" };
+  }
+  delete cpBusy[id];
+  renderPartners();
+}
+
+function onPartnerClick(e) {
+  const b = e.target.closest("button[data-cp-act]");
+  if (!b) return;
+  const card = b.closest("[data-cp-id]");
+  if (!card) return;
+  const id = card.getAttribute("data-cp-id");
+  const act = b.getAttribute("data-cp-act");
+  if (act === "delete") cpDelete(id, b);
+  else cpSetStatus(id, act);
+}
+
+function bindPartners() {
+  if (!$("cp-list")) return;
+  $("cp-refresh").addEventListener("click", loadPartners);
+  $("cp-q").addEventListener("input", debounce(renderPartners, 120));
+  $("cp-type").addEventListener("change", renderPartners);
+  document.querySelectorAll("[data-cp-status]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      cpStatusFilter = b.getAttribute("data-cp-status") || "";
+      document.querySelectorAll("[data-cp-status]").forEach(function (x) {
+        const on = x === b;
+        x.classList.toggle("is-active", on);
+        x.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      renderPartners();
+    });
+  });
+  $("cp-list").addEventListener("click", onPartnerClick);
+}
+
 /* ---------- tabs ---------- */
 function showTab(name) {
-  ["bookings", "insights", "promos", "staff"].forEach(function (t) {
+  ["bookings", "insights", "promos", "partners", "staff"].forEach(function (t) {
     const p = $("panel-" + t);
     if (p) p.hidden = t !== name;
   });
@@ -788,6 +1049,7 @@ function showTab(name) {
   if (name === "staff") loadStaff();
   if (name === "insights") loadInsights();
   if (name === "promos") loadPromos();
+  if (name === "partners") loadPartners();
 }
 
 /* ---------- idle timeout (single constant IDLE_MS; warning at 14/15) ---------- */
@@ -866,6 +1128,7 @@ async function onUser(user) {
   if (!user) {
     stopIdle();
     myEmail = ""; rows = []; byId = {};
+    partners = []; cpLoaded = false; cpMsgsReset();
     showGate("gate");
     if (signedOutIdle) {
       setText($("a-status"), "You were signed out after 15 minutes of inactivity.");
@@ -885,6 +1148,7 @@ async function onUser(user) {
   startIdle();
   showTab("bookings");
   loadBookings();
+  loadPartners(); // fills the Cab Partners tab badge
 }
 
 async function gateGoogle() {
@@ -926,6 +1190,7 @@ function bind() {
   document.querySelectorAll("[data-atab]").forEach(function (b) { b.addEventListener("click", function () { showTab(b.getAttribute("data-atab")); }); });
   bindInsights();
   bindPromos();
+  bindPartners();
   const body = $("bk-body");
   body.addEventListener("input", onRowInput);
   body.addEventListener("change", onRowInput);

@@ -196,3 +196,152 @@
   .admin-tabs { grid-template-columns: 1fr 1fr; max-width: none; }
   .admin-tabs .cust-tab { font-size: 0.9rem; }
 }
+
+/* Cab Partners tab */
+.admin-tabs { max-width: 860px; grid-template-columns: repeat(5, 1fr); }
+.admin-tabs .cust-tab { padding: 0 6px; }
+.tab-count {
+  display: inline-block; min-width: 20px; margin-left: 4px; padding: 1px 6px; border-radius: 999px;
+  background: var(--orange-500); color: #fff; font-size: 0.72rem; font-weight: 600; line-height: 1.4; vertical-align: middle;
+}
+.tab-count[hidden] { display: none !important; }
+.tab-count.is-total { background: var(--cream-200); color: var(--navy-900); }
+
+.cp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
+.cp-head h2 { margin: 0 0 4px; color: var(--navy-900); }
+.cp-head .auth-lead { margin: 0; }
+.cp-head .btn { height: 42px; padding: 0 18px; flex-shrink: 0; }
+
+.cp-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 12px; }
+.cp-stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 12px 14px;
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+}
+.cp-stat-num { font-size: 1.5rem; font-weight: 600; color: var(--navy-900); line-height: 1.1; }
+.cp-stat-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.cp-stat.is-pending { box-shadow: inset 3px 0 0 var(--orange-500), var(--shadow-sm); }
+.cp-stat.is-pending .cp-stat-num { color: #b3470a; }
+.cp-stat.is-approved { box-shadow: inset 3px 0 0 var(--success), var(--shadow-sm); }
+.cp-stat.is-approved .cp-stat-num { color: var(--success); }
+
+.cp-toolbar {
+  display: grid; grid-template-columns: minmax(220px, 2fr) minmax(150px, 1fr) auto; gap: 12px; align-items: end;
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px; margin-bottom: 12px;
+}
+.cp-toolbar .field input, .cp-toolbar .field select { width: 100%; }
+.cp-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.cp-pill {
+  appearance: none; font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer;
+  min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--white); color: var(--ink); white-space: nowrap;
+}
+.cp-pill span { color: var(--muted); font-weight: 600; margin-left: 2px; }
+.cp-pill:hover { background: var(--cream-100); }
+.cp-pill.is-active { background: var(--navy-900); border-color: var(--navy-900); color: var(--white); }
+.cp-pill.is-active span { color: rgba(255, 255, 255, 0.75); }
+.cp-error:empty { display: none; }
+
+.cp-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+.cp-card {
+  display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+  padding: 16px; border-left: 4px solid var(--orange-500);
+}
+.cp-card.is-approved { border-left-color: var(--success); }
+.cp-card.is-rejected { border-left-color: #b9b9b6; background: #fbfbfa; }
+.cp-card.is-busy { opacity: 0.7; }
+.cp-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.cp-id { min-width: 0; }
+.cp-name { margin: 0; font-size: 1.08rem; font-weight: 600; color: var(--navy-900); overflow-wrap: anywhere; }
+.cp-meta { margin: 3px 0 0; color: var(--muted); font-size: 0.84rem; overflow-wrap: anywhere; }
+.cp-status {
+  flex-shrink: 0; display: inline-block; padding: 3px 10px; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.cp-status.pending { background: #fff1e6; color: #b3470a; }
+.cp-status.approved { background: #e6f4ec; color: var(--success); }
+.cp-status.rejected { background: #fdecea; color: #a3340f; }
+
+.cp-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cp-phone { font-weight: 600; color: var(--navy-900); margin-right: auto; font-variant-numeric: tabular-nums; }
+.cp-contact-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 14px;
+  border-radius: 999px; border: 1px solid var(--line); background: var(--white); color: var(--navy-900);
+  font-size: 0.86rem; font-weight: 600; text-decoration: none;
+}
+.cp-contact-btn:hover { background: var(--cream-100); }
+.cp-contact-btn.cp-wa { background: #1fa855; border-color: #1fa855; color: #fff; }
+.cp-contact-btn.cp-wa:hover { background: #188a45; }
+
+.cp-vehicles { display: grid; gap: 8px; }
+.cp-vehicle { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--cream-50); padding: 10px 12px; min-width: 0; }
+.cp-vehicle-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.cp-vtype { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--navy-900); color: #fff; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; }
+.cp-vnum { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--navy-900); overflow-wrap: anywhere; }
+.cp-vrates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px; margin: 0; }
+.cp-vrates div { min-width: 0; }
+.cp-vrates dt { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.cp-vrates dd { margin: 1px 0 0; font-weight: 600; color: var(--ink); font-size: 0.9rem; overflow-wrap: anywhere; }
+.cp-vnotes { margin: 8px 0 0; font-size: 0.84rem; color: var(--muted); overflow-wrap: anywhere; }
+.cp-vnotes b { color: var(--ink); font-weight: 600; }
+
+.cp-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 10px; border-top: 1px solid var(--line); }
+.cp-actions button {
+  appearance: none; font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer;
+  min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--white); color: var(--navy-900);
+}
+.cp-actions button:disabled { opacity: 0.55; cursor: default; }
+.cp-actions .cp-approve { background: var(--success); border-color: var(--success); color: #fff; }
+.cp-actions .cp-reject { color: #a3340f; border-color: #e8b9ac; }
+.cp-actions .cp-del { margin-left: auto; color: #a3340f; border-color: transparent; background: transparent; text-decoration: underline; }
+.cp-actions .cp-del.is-armed { background: #a3340f; border-color: #a3340f; color: #fff; text-decoration: none; }
+.cp-msg { flex-basis: 100%; font-size: 0.8rem; font-weight: 600; min-height: 0; }
+.cp-msg:empty { display: none; }
+.cp-msg.ok { color: var(--success); }
+.cp-msg.err { color: #a3340f; }
+
+.cp-empty {
+  text-align: center; padding: 36px 18px; background: var(--white); border: 1px dashed var(--line); border-radius: var(--radius-md);
+}
+.cp-empty-title { margin: 0 0 4px; font-weight: 600; color: var(--navy-900); }
+.cp-empty-text { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+@media (max-width: 900px) {
+  .cp-toolbar { grid-template-columns: 1fr 1fr; }
+  .cp-search { grid-column: 1 / -1; }
+  .cp-pills { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .admin-tabs { grid-template-columns: repeat(3, 1fr); max-width: none; }
+  .admin-tabs .cust-tab { font-size: 0.88rem; }
+}
+@media (max-width: 560px) {
+  .admin-tabs { grid-template-columns: repeat(6, 1fr); }
+  .admin-tabs .cust-tab { grid-column: span 2; }
+  .admin-tabs .cust-tab:nth-child(4) { grid-column: 2 / span 2; }
+  .admin-tabs .cust-tab:nth-child(5) { grid-column: 4 / span 2; }
+  .cp-head { flex-direction: row; }
+  .cp-head .auth-lead { font-size: 0.9rem; }
+  .cp-stats { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cp-stat { padding: 10px 12px; }
+  .cp-stat-num { font-size: 1.3rem; }
+  .cp-toolbar { grid-template-columns: 1fr; padding: 12px; }
+  .cp-pills { display: grid; grid-template-columns: 1fr 1fr; }
+  .cp-pill { padding: 0 10px; }
+  .cp-card { padding: 14px 12px; }
+  .cp-contact-btn { flex: 1 1 0; }
+  .cp-phone { flex-basis: 100%; margin: 0; }
+  .cp-actions button { flex: 1 1 calc(50% - 4px); }
+  .cp-actions .cp-del { margin-left: 0; }
+}
+/* Phones: keep the header (logo + Admin tag + email + Sign out) inside the screen.
+   styles.css makes .nav-signout width:100% under 720px (for the site's slide-down menu),
+   which pushed the admin Sign out button ~12px past the right edge at 390px on every tab. */
+@media (max-width: 720px) {
+  .admin-body .admin-user .nav-signout { width: auto; padding: 8px 10px; text-align: center; }
+  .admin-body .header-inner { gap: 8px; }
+}
+@media (max-width: 480px) {
+  /* The signed-in email is already cut to a few letters here; hiding it frees room for Sign out. */
+  .admin-body .admin-user #admin-email { display: none; }
+}

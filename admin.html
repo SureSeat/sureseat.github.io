@@ -60,6 +60,7 @@
         <button type="button" class="cust-tab is-active" role="tab" id="atab-bookings" aria-selected="true" aria-controls="panel-bookings" data-atab="bookings">Bookings</button>
         <button type="button" class="cust-tab" role="tab" id="atab-insights" aria-selected="false" aria-controls="panel-insights" data-atab="insights" tabindex="-1">Route insights</button>
         <button type="button" class="cust-tab" role="tab" id="atab-promos" aria-selected="false" aria-controls="panel-promos" data-atab="promos" tabindex="-1">Promo codes</button>
+        <button type="button" class="cust-tab" role="tab" id="atab-partners" aria-selected="false" aria-controls="panel-partners" data-atab="partners" tabindex="-1">Cab Partners <span class="tab-count" id="cp-tab-count" hidden></span></button>
         <button type="button" class="cust-tab" role="tab" id="atab-staff" aria-selected="false" aria-controls="panel-staff" data-atab="staff" tabindex="-1">Staff admins</button>
       </div>
 
@@ -183,6 +184,41 @@
           <p class="auth-lead" id="promo-status" role="status"></p>
           <ul class="promo-list" id="promo-list"></ul>
           <p class="auth-lead" id="promo-empty" hidden>No promo codes yet. Add one above.</p>
+        </div>
+      </div>
+
+      <div id="panel-partners" role="tabpanel" aria-labelledby="atab-partners" hidden>
+        <div class="cp-head">
+          <div>
+            <h2>Cab Partners</h2>
+            <p class="auth-lead">Driver and fleet registrations from the Cab Partner page. Call or WhatsApp a partner to confirm details, then approve them.</p>
+          </div>
+          <button type="button" class="btn btn-ghost" id="cp-refresh">Refresh</button>
+        </div>
+
+        <div class="cp-stats" id="cp-stats" aria-label="Cab partner summary">
+          <div class="cp-stat"><span class="cp-stat-num" id="cp-stat-total">0</span><span class="cp-stat-label">Total partners</span></div>
+          <div class="cp-stat is-pending"><span class="cp-stat-num" id="cp-stat-pending">0</span><span class="cp-stat-label">Pending</span></div>
+          <div class="cp-stat is-approved"><span class="cp-stat-num" id="cp-stat-approved">0</span><span class="cp-stat-label">Approved</span></div>
+          <div class="cp-stat"><span class="cp-stat-num" id="cp-stat-vehicles">0</span><span class="cp-stat-label">Total vehicles</span></div>
+        </div>
+
+        <div class="cp-toolbar">
+          <div class="field cp-search"><label for="cp-q">Search name / phone / place / vehicle no.</label><input id="cp-q" type="search" placeholder="e.g. Ravi, 98765, Kannur, KL-13" autocomplete="off"></div>
+          <div class="field"><label for="cp-type">Vehicle type</label><select id="cp-type"><option value="">All Types</option><option value="Hatchback">Hatchback</option><option value="Sedan">Sedan</option><option value="MUV">MUV</option><option value="LCV">LCV</option></select></div>
+          <div class="cp-pills" role="group" aria-label="Filter by status">
+            <button type="button" class="cp-pill is-active" data-cp-status="" aria-pressed="true">All <span data-cp-pill-count="all"></span></button>
+            <button type="button" class="cp-pill" data-cp-status="pending" aria-pressed="false">Pending <span data-cp-pill-count="pending"></span></button>
+            <button type="button" class="cp-pill" data-cp-status="approved" aria-pressed="false">Approved <span data-cp-pill-count="approved"></span></button>
+            <button type="button" class="cp-pill" data-cp-status="rejected" aria-pressed="false">Rejected <span data-cp-pill-count="rejected"></span></button>
+          </div>
+        </div>
+        <p class="admin-summary" id="cp-summary" role="status" aria-live="polite">Loading…</p>
+        <p class="form-error is-visible cp-error" id="cp-error" role="alert"></p>
+        <ul class="cp-list" id="cp-list" aria-label="Cab partners"></ul>
+        <div class="cp-empty" id="cp-empty" hidden>
+          <p class="cp-empty-title" id="cp-empty-title">No cab partners yet</p>
+          <p class="cp-empty-text" id="cp-empty-text">New registrations from the Cab Partner page will appear here.</p>
         </div>
       </div>
 
